@@ -12,3 +12,14 @@ __pycache__/
 # Third-party look references and public-domain stand-ins (never commit)
 brand/vox-images/
 assets/placeholder/
+
+# HyperFrames' thumbnail cache
+.thumbnails/
+
+# voice_clean.py --preview versions, for choosing by ear
+scenes/**/audio/*-iso-*.wav
+
+# Images we may not publish: someone else's product photo, and enlarger
+# photos whose source and licence are not recorded yet
+assets/images/film-scanning/digital-photo-scanning.*
+assets/images/enlarger/
