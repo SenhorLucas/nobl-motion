@@ -258,3 +258,29 @@ body {
   font-variant-numeric: tabular-nums;
   color: var(--leader-cream);
 }
+
+/* Vertical strip (negativeStrip vertical): perforations left and right,
+ * frames stacked, each image filling its frame. */
+.negative-strip.vertical {
+  flex-direction: row;
+}
+.negative-strip.vertical .perfs {
+  height: auto;
+  width: 3cqmin;
+  flex-direction: column;
+  padding: 0.6cqmin 0;
+}
+.negative-strip.vertical .perfs i {
+  width: 1.7cqmin;
+  height: 1.4cqmin;
+}
+.negative-strip.vertical .frames {
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.2cqmin 0;
+}
+.negative-strip.vertical .frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

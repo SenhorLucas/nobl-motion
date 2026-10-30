@@ -246,10 +246,14 @@
     }
 
     // A negative strip: film base, perforations, frame numbers. Frames hold
-    // an inverted screen-printed copy of an image if given.
-    function negativeStrip(el, { frames = 4, start = 12, src = null, holes = 22 } = {}) {
+    // an inverted screen-printed copy of an image if given, every `every`
+    // frames; `screen: false` shows the image as it is (a computed colour
+    // negative is data: never re-graded). `vertical` runs the strip top to
+    // bottom, so portrait frames stand upright.
+    function negativeStrip(el, { frames = 4, start = 12, src = null, holes = 22, every = 2, screen = true, vertical = false } = {}) {
       const host = $(el);
       host.classList.add("negative-strip");
+      if (vertical) host.classList.add("vertical");
       const perf = () => {
         const p = document.createElement("div");
         p.className = "perfs";
@@ -263,10 +267,10 @@
       for (let i = 0; i < frames; i++) {
         const f = document.createElement("div");
         f.className = "frame";
-        if (src && i % 2 === 0) {
+        if (src && i % every === 0) {
           const im = document.createElement("img");
           im.src = src;
-          im.setAttribute("data-color-grading", JSON.stringify({ intensity: 1, effects: { monoScreen: 1, monoScreenSize: 0.2, monoScreenAngle: 0.25, monoScreenSpread: 0.3, monoScreenShape: 0, monoScreenInvert: 1 }, palette: [tok("--darkroom-raised"), tok("--paper-well")] }));
+          if (screen) im.setAttribute("data-color-grading", JSON.stringify({ intensity: 1, effects: { monoScreen: 1, monoScreenSize: 0.2, monoScreenAngle: 0.25, monoScreenSpread: 0.3, monoScreenShape: 0, monoScreenInvert: 1 }, palette: [tok("--darkroom-raised"), tok("--paper-well")] }));
           f.append(im);
         }
         const n = document.createElement("span");

@@ -61,9 +61,10 @@ Outfit only.
 
 ## Cutouts
 
-Black-and-white halftone (HyperFrames *Monochrome Screen Print*, palette ink
-`#1A1714` / paper `#FAF6EC`, cell size about 0.2), a white sticker edge
-(0.65cqmin), and a soft paper shadow.
+Full colour, as photographed: no halftone or screen-print effect. It was
+removed on 30 Oct because the dot screen was far too strong and threw away the
+objects' colours. A white sticker edge (0.65cqmin) and a soft paper shadow
+remain.
 
 - Each cutout names its file with `data-asset`. Its features (lens, flash,
   face) are fractions of the image in `assets/placeholder/anchors.json`;
@@ -90,26 +91,37 @@ Black-and-white halftone (HyperFrames *Monochrome Screen Print*, palette ink
 
 ## Motion
 
-Revised 29 Oct 2026 after the first sample: the background jitter and the
-slow push-ins read as shaky and unpolished, and scaling text made it shimmer.
+Revised 29 Oct 2026: jitter and slow push-ins read as shaky, and scaled text
+shimmered. Revised again 30 Oct after the first tutorial build: every element
+was placed, then held still until its beat ended, then everything was cut at
+once. That reads as a slideshow, with no flow.
 
 - **Frame rate: 24 fps.**
-- **The camera holds still.** No drift, no push-in inside a beat. A landed
-  frame is dead still; motion comes from elements being placed.
-- **Camera moves are transitions, not ambience.** A push-through (the dive
-  into a lens) or a reframe between two compositions: one eased move, then
-  hold. Planes 0-2 move by their parallax factor; plane 3 stays put.
+- **Continuity carries the film.** An object that matters stays on screen and
+  turns into the next step: the roll goes into the camera, comes back out as
+  a strip, and the strip's frame travels to the copy stand. A beat ends by
+  changing what is on screen into the next thing, not by clearing the page.
+  Hard cuts are rare and deliberate.
+- **Every phrase brings something new.** Each phrase that names a thing or an
+  action gets a visible event on that word. Nothing moves just to keep the
+  frame busy: an element with no reason to move may sit still.
+- **Objects travel smoothly; things are put down by hand.** An object going
+  from one place to another (into the camera, onto the copy stand) travels on
+  `--ease-move`. The held-frame placement (2–3 frames, `steps()`) is only for
+  things being put down.
+- **The camera follows the subject and never drifts.** An eased pan or track
+  to where the story goes next is fine, and then it holds. No ambient drift and
+  no push-in under a title.
 - **Text never scales.** Type is rendered at its final size and never takes
-  a `scale` transform (subpixel re-rasterising makes glyph edges crawl).
-  Text that must leave during a camera move is hidden first.
-- **The paper boils; nothing jitters.** The organic feel comes from texture
-  boil: the paper is swapped for another sheet of the same stock every
-  `--boil-every` frames (3 = 8 swaps a second), in a seeded order, while
-  everything stays exactly where it is (`components/paper-boil.js`). No
-  translate/offset jitter on paper, accents or edges. Boil lives only in
-  paper and texture layers, never on type, cutouts or data.
-- **Placed, not tweened:** elements arrive over 2–3 held frames
-  (`steps()`), like paper put down by hand.
+  a `scale` transform (glyph edges crawl when re-rasterised). Text that must
+  leave during a camera move is hidden first.
+- **Titles can carry across beats** and change with the story. Example:
+  "Half analog" has its bottom half peeled off, and becomes whole again on
+  "fully".
+- **The paper boils; nothing jitters.** The paper is swapped for another sheet
+  of the same stock every `--boil-every` frames (`components/paper-boil.js`).
+  No offset jitter on paper, accents or edges. Boil lives only in paper and
+  texture layers, never on type, cutouts or data.
 - **Line boil (open):** a 1-2 px seeded displacement on hand-drawn strokes
   every 3 frames is allowed as an opt-in per stroke; not built yet. Try it
   on the arrow first, and only if the strokes look too dead.
