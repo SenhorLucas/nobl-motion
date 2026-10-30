@@ -1,0 +1,9 @@
+{
+ "about": "Named features inside each cutout in assets/images/, as fractions of the image (x, y from top-left). Accents anchor to these (brand/collage/SYSTEM.md). paper-* are the corners of a sheet lying on the enlarger's baseboard, under the lens.",
+ "canonet-film-loaded.png": { "film-roll": [0.175, 0.62], "film-gate": [0.45, 0.62] },
+ "Durst_F60_Enlarger-a-RJP.png": {
+  "head": [0.48, 0.10], "lens": [0.455, 0.36], "column": [0.34, 0.47],
+  "paper-tl": [0.32, 0.775], "paper-tr": [0.60, 0.745], "paper-br": [0.71, 0.835], "paper-bl": [0.42, 0.875]
+ },
+ "dslr-scanning.png": { "lens": [0.555, 0.42], "light-table": [0.52, 0.665] }
+}

@@ -1,0 +1,75 @@
+{
+ "about": "Rendered by lucas-os scripts/motion_prints.py (Nobl Film v5.0); do not edit by hand.",
+ "product": "Nobl Film v5.0",
+ "source": "girl-and-flowers.jpg",
+ "photo": "photo.jpg",
+ "negative": {
+  "id": "kodak-portra-400",
+  "alias": "kp4",
+  "name": "Kodak Portra 400",
+  "file": "negative.jpg",
+  "base": [
+   0.8618,
+   0.5221,
+   0.4121
+  ]
+ },
+ "prints": [
+  {
+   "id": "fuji-crystal-archive",
+   "name": "Fujicolor Crystal Archive",
+   "short": "Crystal",
+   "tone": "Refined \u00b7 Colorful",
+   "alias": "fca",
+   "file": "prints/fuji-crystal-archive.jpg"
+  },
+  {
+   "id": "kodak-2383",
+   "name": "Kodak 2383",
+   "short": "2383",
+   "tone": "Cinematic \u00b7 Bright",
+   "alias": "k2383",
+   "file": "prints/kodak-2383.jpg"
+  },
+  {
+   "id": "kodak-endura-premier",
+   "name": "Kodak Endura Premier",
+   "short": "Premier",
+   "tone": "Warm \u00b7 Gentle",
+   "alias": "kep",
+   "file": "prints/kodak-endura-premier.jpg"
+  },
+  {
+   "id": "kodak-supra-endura",
+   "name": "Kodak Supra Endura",
+   "short": "Supra",
+   "tone": "Quirky \u00b7 Punchy",
+   "alias": "kse",
+   "file": "prints/kodak-supra-endura.jpg"
+  },
+  {
+   "id": "kodak-ektacolor-edge",
+   "name": "Kodak Ektacolor Edge",
+   "short": "Edge",
+   "tone": "Crisp \u00b7 Neutral",
+   "alias": "kee",
+   "file": "prints/kodak-ektacolor-edge.jpg"
+  },
+  {
+   "id": "kodak-portra-endura",
+   "name": "Kodak Portra Endura",
+   "short": "Portra",
+   "tone": "Soft \u00b7 Natural",
+   "alias": "kpe",
+   "file": "prints/kodak-portra-endura.jpg"
+  },
+  {
+   "id": "kodak-ultra-endura",
+   "name": "Kodak Ultra Endura",
+   "short": "Ultra",
+   "tone": "Vivid \u00b7 Contrasty",
+   "alias": "kue",
+   "file": "prints/kodak-ultra-endura.jpg"
+  }
+ ]
+}
