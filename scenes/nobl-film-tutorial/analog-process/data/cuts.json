@@ -1,0 +1,108 @@
+{
+ "about": "Pauses cut by voice_clean.py, in source seconds. 'after_word' is the index of the word before the cut. 'unassigned' are silences inside words, left alone; check them if a pause sounds too long.",
+ "source": "scenes/nobl-film-tutorial/analog-process/audio/vo.wav",
+ "rate": 48000,
+ "source_duration": 46.72,
+ "output_duration": 45.262146,
+ "removed": 1.457854,
+ "cuts": [
+  {
+   "in": 3.284917,
+   "out": 3.464292,
+   "removed": 0.179375,
+   "after_word": 11,
+   "kind": "sentence",
+   "gap": 0.575
+  },
+  {
+   "in": 7.619083,
+   "out": 7.869292,
+   "removed": 0.250208,
+   "after_word": 24,
+   "kind": "sentence",
+   "gap": 0.635
+  },
+  {
+   "in": 12.317979,
+   "out": 12.407396,
+   "removed": 0.089417,
+   "after_word": 38,
+   "kind": "word",
+   "gap": 0.28
+  },
+  {
+   "in": 15.901875,
+   "out": 15.996708,
+   "removed": 0.094833,
+   "after_word": 48,
+   "kind": "word",
+   "gap": 0.27
+  },
+  {
+   "in": 16.830375,
+   "out": 16.86,
+   "removed": 0.029625,
+   "after_word": 49,
+   "kind": "sentence",
+   "gap": 0.445
+  },
+  {
+   "in": 22.588458,
+   "out": 22.733417,
+   "removed": 0.144958,
+   "after_word": 65,
+   "kind": "comma",
+   "gap": 0.39
+  },
+  {
+   "in": 27.126708,
+   "out": 27.179417,
+   "removed": 0.052708,
+   "after_word": 78,
+   "kind": "sentence",
+   "gap": 0.445
+  },
+  {
+   "in": 30.698438,
+   "out": 30.812979,
+   "removed": 0.114542,
+   "after_word": 91,
+   "kind": "word",
+   "gap": 0.285
+  },
+  {
+   "in": 31.607833,
+   "out": 31.666854,
+   "removed": 0.059021,
+   "after_word": 92,
+   "kind": "sentence",
+   "gap": 0.465
+  },
+  {
+   "in": 35.810167,
+   "out": 35.946062,
+   "removed": 0.135896,
+   "after_word": 104,
+   "kind": "comma",
+   "gap": 0.375
+  },
+  {
+   "in": 37.358167,
+   "out": 37.560292,
+   "removed": 0.202125,
+   "after_word": 108,
+   "kind": "word",
+   "gap": 0.38
+  },
+  {
+   "in": 43.088458,
+   "out": 43.193604,
+   "removed": 0.105146,
+   "after_word": 122,
+   "kind": "word",
+   "gap": 0.275
+  }
+ ],
+ "whisper_offset": 0.18,
+ "unassigned": []
+}

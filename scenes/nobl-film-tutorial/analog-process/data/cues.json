@@ -1,0 +1,120 @@
+{
+ "about": "Each beat starts on a word index of data/transcript.json; 'stress' is the word the highlight lands on; 'marks' name the words that events land on (spec.md says what happens on each). Seconds are copied from the transcript for reading only; the word index is the source of truth.",
+ "beats": [
+  {
+   "id": "load",
+   "word": 0,
+   "start": 0.18,
+   "stress": 11,
+   "stress_at": 2.555,
+   "line": "Load the film roll into your camera and now you're shooting analog."
+  },
+  {
+   "id": "develop",
+   "word": 12,
+   "start": 3.476,
+   "stress": 24,
+   "stress_at": 6.636,
+   "line": "When the roll is done, develop it and you finally have a negative."
+  },
+  {
+   "id": "scan",
+   "word": 25,
+   "start": 7.63,
+   "stress": 34,
+   "stress_at": 10.41,
+   "line": "Most people stay half analog, so they take a digital photo of the negative and invert it in software."
+  },
+  {
+   "id": "turn",
+   "word": 44,
+   "start": 13.841,
+   "stress": 48,
+   "stress_at": 14.876,
+   "line": "But we will go fully analog."
+  },
+  {
+   "id": "enlarge",
+   "word": 50,
+   "start": 16.427,
+   "stress": 78,
+   "stress_at": 25.652,
+   "line": "So we go to the darkroom and we use an enlarger, which is clunky, expensive and rare, and we use it to shine light through the negative onto photographic paper."
+  },
+  {
+   "id": "print",
+   "word": 79,
+   "start": 26.534,
+   "stress": 92,
+   "stress_at": 29.944,
+   "line": "Then we give this paper a chemical bath and the final image slowly appears."
+  },
+  {
+   "id": "character",
+   "word": 93,
+   "start": 30.86,
+   "stress": 109,
+   "stress_at": 36.297,
+   "line": "But remember that this is photographic paper, so just like the negative, it has its own character."
+  },
+  {
+   "id": "close",
+   "word": 110,
+   "start": 37.192,
+   "stress": 127,
+   "stress_at": 43.602,
+   "line": "And Nobl Film brings paper back, allowing you to simulate the same negatives printed on seven different papers."
+  }
+ ],
+ "marks": {
+  "load": {
+   "roll": 2,
+   "camera": 6,
+   "label": 8,
+   "headline": 10,
+   "into": 4,
+   "now": 8,
+   "analog": 11
+  },
+  "scan": {
+   "digital": 34,
+   "invert": 40,
+   "half": 28,
+   "peel": 29,
+   "so": 30,
+   "photo": 35,
+   "negative": 38,
+   "software": 43
+  },
+  "enlarge": {
+   "clunky": 62,
+   "expensive": 63,
+   "rare": 65,
+   "clear": 66,
+   "light": 72,
+   "paper": 78
+  },
+  "character": {
+   "negative": 104,
+   "headline": 105
+  },
+  "close": {
+   "logo": 111,
+   "prints": 123,
+   "papers": 127
+  },
+  "develop": {
+   "when": 12,
+   "done": 16,
+   "develop": 17,
+   "finally": 21,
+   "negative": 24
+  },
+  "turn": {
+   "but": 44,
+   "fully": 48,
+   "analog": 49
+  }
+ },
+ "end": 45.262
+}

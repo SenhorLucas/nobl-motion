@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="stylesheet" href="brand/tokens.css" />
+    <link rel="stylesheet" href="brand/collage/collage.css" />
+    <link rel="stylesheet" href="components/paper-slide/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="brand/collage/collage.js"></script>
+    <style>
+      /* The opening of the Nobl Film tutorial: the analog process from loading
+       * film to a print. Spec: ./spec.md. Every time comes from the VO's word
+       * timings (data/transcript.json, beats and marks in data/cues.json).
+       * Authored at 16:9; the container queries at the end re-lay it out for
+       * 9:16 and 1:1. The camera never moves: elements are placed and cut. */
+      #paper { inset: 0; }
+      .beat { opacity: 0; }
+      .headline .mark::before { transform: scaleX(var(--hl, 0)); transform-origin: 0 50%; }
+      .photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+      /* load */
+      #load-circle { width: 84cqmin; aspect-ratio: 1; left: calc(62cqw - 42cqmin); top: calc(50cqh - 42cqmin); }
+      #camera { width: 92cqmin; aspect-ratio: 1000 / 667; left: calc(62cqw - 46cqmin); top: calc(50cqh - 30.67cqmin); }
+      #roll { width: 40cqmin; aspect-ratio: 1; left: 4cqw; top: 26cqh; }
+      #film-label { left: 5cqw; top: 82cqh; }
+      #load-head { left: 5cqw; top: 7cqh; }
+
+      /* develop + scan */
+      #strip { width: 26cqmin; height: 98cqmin; left: calc(30cqw - 13cqmin); top: calc(50cqh - 49cqmin); }
+      #rig { height: 128cqmin; aspect-ratio: 3 / 4; left: calc(64cqw - 50cqmin); top: calc(50cqh - 58cqmin); }
+
+      /* turn */
+      #turn-head { left: 5cqw; top: calc(50cqh - 6cqmin); }
+
+      /* enlarge */
+      #enl-circle { width: 88cqmin; aspect-ratio: 1; left: calc(36cqw - 44cqmin); top: calc(50cqh - 44cqmin); }
+      #enlarger { height: 104cqmin; aspect-ratio: 1086 / 1530; left: calc(36cqw - 36.9cqmin); top: calc(50cqh - 55cqmin); }
+      #easel { inset: 0; width: 100%; height: 100%; }
+      #easel polygon { fill: var(--surface); }
+      #lab-clunky { left: 68cqw; top: 16cqh; }
+      #lab-expensive { left: 68cqw; top: 40cqh; }
+      #lab-rare { left: 68cqw; top: 64cqh; }
+
+      /* print + character: a print is the photo on white paper, a negative
+       * the photo on its film base (the base colour comes from the data). */
+      .print-paper, .film-base { box-sizing: border-box; }
+      .print-paper { background: var(--surface); padding: 2.4cqmin; box-shadow: var(--object-shadow); }
+      .film-base { padding: 2cqmin; box-shadow: var(--object-shadow); }
+      .print-paper .photo, .film-base .photo { aspect-ratio: 2 / 3; height: auto; }
+      #print { width: 56cqmin; left: calc(50cqw - 28cqmin); top: calc(50cqh - 44.6cqmin); }
+      #print .photo { filter: url(#develop); }
+      #char-neg { width: 37cqmin; left: 47cqw; top: calc(46cqh - 29cqmin); }
+      #char-print { width: 37cqmin; left: calc(47cqw + 44cqmin); top: calc(46cqh - 29.6cqmin); }
+      .char-name { width: 37cqmin; top: calc(46cqh + 26cqmin); }
+      #char-neg-name { left: 47cqw; }
+      #char-print-name { left: calc(47cqw + 44cqmin); }
+      #char-head { left: 5cqw; top: calc(46cqh - 12cqmin); width: 38cqw; }
+
+      /* close */
+      #logo { width: 22cqmin; aspect-ratio: 1; left: calc(50cqw - 11cqmin); top: 7cqh; }
+      #product { left: 0; width: 100cqw; top: calc(7cqh + 25cqmin); text-align: center; }
+      #product .version { text-transform: none; }
+      #prints { left: 5cqw; width: 90cqw; top: calc(7cqh + 33cqmin); display: grid; grid-template-columns: repeat(7, 1fr); gap: 2.4cqmin; }
+      #prints > div { opacity: 0; }
+      #prints .print-paper { padding: 1.2cqmin; }
+      #prints .small { margin-top: 1.4cqmin; }
+      #stripe { left: 0; bottom: 0; width: 100cqw; height: var(--stripe); display: flex; }
+      #stripe i { flex: 1; }
+      #stripe .green { background: var(--kodachrome-green); }
+
+      /* ---------- 9:16 ---------- */
+      @container (aspect-ratio < 0.8) {
+        #load-head { top: 6cqh; }
+        #roll { width: 34cqmin; left: 5cqw; top: 13cqh; }
+        #load-circle { left: calc(50cqw - 42cqmin); top: calc(56cqh - 42cqmin); }
+        #camera { left: calc(50cqw - 46cqmin); top: calc(56cqh - 30.67cqmin); }
+        #film-label { top: 84cqh; }
+        #strip { width: 34cqmin; height: 128cqmin; left: 8cqw; top: 6cqh; }
+        #rig { height: 100cqmin; left: calc(66cqw - 40cqmin); top: 44cqh; }
+        #turn-head { top: 44cqh; width: 90cqw; }
+        #enl-circle { left: calc(46cqw - 44cqmin); top: calc(42cqh - 44cqmin); }
+        #enlarger { left: calc(42cqw - 36.9cqmin); top: calc(42cqh - 55cqmin); }
+        #lab-clunky { left: 66cqw; top: 17cqh; }
+        #lab-expensive { left: 66cqw; top: 31cqh; }
+        #lab-rare { left: 66cqw; top: 45cqh; }
+        #print { width: 78cqmin; left: calc(50cqw - 39cqmin); top: calc(50cqh - 56cqmin); }
+        #char-head { left: 5cqw; top: 14cqh; width: 90cqw; }
+        #char-neg, #char-print, .char-name { width: 42cqmin; }
+        #char-neg, #char-neg-name { left: 5cqw; }
+        #char-print, #char-print-name { left: calc(5cqw + 48cqmin); }
+        #char-neg, #char-print { top: 34cqh; }
+        .char-name { top: calc(34cqh + 63cqmin); }
+        #logo { top: 13cqh; }
+        #product { top: calc(13cqh + 25cqmin); }
+        #prints { top: calc(13cqh + 36cqmin); grid-template-columns: repeat(4, 1fr); row-gap: 4cqmin; }
+      }
+
+      /* ---------- 1:1 ---------- */
+      @container (0.8 <= aspect-ratio <= 1.25) {
+        #load-head { top: 7cqh; }
+        #roll { width: 26cqmin; left: 66cqw; top: 4cqh; }
+        #load-circle { width: 70cqmin; left: calc(50cqw - 35cqmin); top: calc(61cqh - 35cqmin); }
+        #camera { width: 80cqmin; left: calc(50cqw - 40cqmin); top: calc(61cqh - 26.67cqmin); }
+        #film-label { top: 89cqh; }
+        #strip { height: 92cqmin; left: calc(26cqw - 13cqmin); top: 4cqh; }
+        #rig { height: 110cqmin; left: calc(66cqw - 41cqmin); top: calc(50cqh - 52cqmin); }
+        #turn-head { top: 40cqh; width: 90cqw; }
+        #enl-circle { width: 78cqmin; left: calc(36cqw - 39cqmin); top: calc(50cqh - 39cqmin); }
+        #enlarger { height: 92cqmin; left: calc(34cqw - 32.6cqmin); top: calc(50cqh - 48cqmin); }
+        #lab-clunky, #lab-expensive, #lab-rare { left: 70cqw; }
+        #char-head { left: 5cqw; top: 8cqh; width: 90cqw; }
+        #char-neg, #char-print, .char-name { width: 34cqmin; }
+        #char-neg, #char-neg-name { left: 12cqw; }
+        #char-print, #char-print-name { left: calc(12cqw + 42cqmin); }
+        #char-neg, #char-print { top: 28cqh; }
+        .char-name { top: calc(28cqh + 51cqmin); }
+        #logo { width: 14cqmin; left: calc(50cqw - 7cqmin); top: 4cqh; }
+        #product { top: calc(4cqh + 16cqmin); }
+        #prints { left: 20cqw; width: 60cqw; top: calc(4cqh + 23cqmin); grid-template-columns: repeat(4, 1fr); row-gap: 2.4cqmin; }
+      }
+    </style>
+  </head>
+  <body>
+    <div data-hf-id="hf-4zf1" id="root" data-composition-id="analog-process" data-start="0" data-duration="45.262" data-fps="24" data-width="1920" data-height="1080">
+      <audio data-hf-id="hf-mgbb" id="vo" class="clip" src="scenes/nobl-film-tutorial/analog-process/audio/vo-clean.wav" data-start="0" data-duration="45.262" data-track-index="1" data-volume="1"></audio>
+      <div data-hf-id="hf-w46k" id="paper" data-depth="0"></div>
+
+      <!-- load -->
+      <div data-hf-id="hf-lhog" class="circle yellow beat b-load" id="load-circle" data-depth="1"></div>
+      <div data-hf-id="hf-ik7a" class="cutout beat b-load" id="roll" data-depth="2" data-asset="portra400.png"><img data-hf-id="hf-12h5" src="assets/images/film-roll/portra400.png" alt="" /></div>
+      <div data-hf-id="hf-0hzz" class="cutout beat b-load" id="camera" data-depth="2" data-asset="canonet-film-loaded.png"><img data-hf-id="hf-3xqi" src="assets/images/canonet/canonet-film-loaded.png" alt="" /></div>
+      <span data-hf-id="hf-6bl3" class="label-box beat b-load" id="film-label" data-depth="3">35mm film</span>
+      <h2 data-hf-id="hf-nc8c" class="headline h2 beat b-load" id="load-head" data-depth="3">Shooting <span data-hf-id="hf-quqa" class="mark">analog</span>.</h2>
+
+      <!-- develop + scan -->
+      <div data-hf-id="hf-ku6v" class="beat b-develop b-scan" id="strip" data-depth="2"></div>
+      <div data-hf-id="hf-74jn" class="cutout beat b-scan" id="rig" data-depth="2" data-asset="dslr-scanning.png"><img data-hf-id="hf-gwg4" src="assets/images/film-scanning/dslr-scanning.png" alt="" /></div>
+
+      <!-- turn -->
+      <h2 data-hf-id="hf-sfnh" class="headline beat b-turn" id="turn-head" data-depth="3">We go <span data-hf-id="hf-iqxu" class="mark">fully</span> analog.</h2>
+
+      <!-- enlarge -->
+      <div data-hf-id="hf-lsl3" class="circle yellow beat b-enlarge" id="enl-circle" data-depth="1"></div>
+      <div data-hf-id="hf-tzdo" class="cutout beat b-enlarge" id="enlarger" data-depth="2" data-asset="Durst_F60_Enlarger-a-RJP.png"><img data-hf-id="hf-e392" src="assets/images/enlarger/Durst_F60_Enlarger-a-RJP.png" alt="" /></div>
+      <svg data-hf-id="hf-dzp3" class="beat b-enlarge" id="easel" data-depth="2"><polygon data-hf-id="hf-9fzd" /></svg>
+      <span data-hf-id="hf-udte" class="label-box beat b-enlarge" id="lab-clunky" data-depth="3">Clunky</span>
+      <span data-hf-id="hf-hv0a" class="label-box beat b-enlarge" id="lab-expensive" data-depth="3">Expensive</span>
+      <span data-hf-id="hf-vjea" class="label-box beat b-enlarge" id="lab-rare" data-depth="3">Rare</span>
+
+      <!-- print -->
+      <div data-hf-id="hf-5q42" class="print-paper beat b-print" id="print" data-depth="2"></div>
+      <svg data-hf-id="hf-6o47" width="0" height="0" style="position: absolute">
+        <!-- Develop: reflectance comes up as R^k, k 0 -> 1, so density builds
+             from the paper white the way a print comes up in the tray. -->
+        <filter data-hf-id="hf-g5ds" id="develop" color-interpolation-filters="linearRGB">
+          <feComponentTransfer data-hf-id="hf-u8mo">
+            <feFuncR data-hf-id="hf-n1h8" type="gamma" amplitude="1" exponent="0" offset="0" />
+            <feFuncG data-hf-id="hf-m3gj" type="gamma" amplitude="1" exponent="0" offset="0" />
+            <feFuncB data-hf-id="hf-vpe4" type="gamma" amplitude="1" exponent="0" offset="0" />
+          </feComponentTransfer>
+        </filter>
+      </svg>
+
+      <!-- character -->
+      <div data-hf-id="hf-jcqk" class="film-base beat b-character" id="char-neg" data-depth="2"></div>
+      <div data-hf-id="hf-8wy3" class="print-paper beat b-character" id="char-print" data-depth="2"></div>
+      <p data-hf-id="hf-iuov" class="small beat b-character char-name" id="char-neg-name" data-depth="3"></p>
+      <p data-hf-id="hf-euhq" class="small beat b-character char-name" id="char-print-name" data-depth="3"></p>
+      <h2 data-hf-id="hf-6y83" class="headline h2 beat b-character" id="char-head" data-depth="3">It has its own <span data-hf-id="hf-vw8h" class="mark">character</span>.</h2>
+
+      <!-- close -->
+      <img data-hf-id="hf-2psv" class="beat b-close" id="logo" data-depth="2" src="assets/images/nobl-film-logo/logo-mark.png" alt="Nobl Film" />
+      <span data-hf-id="hf-juez" class="tracked beat b-close" id="product" data-depth="3"></span>
+      <div data-hf-id="hf-d1o2" class="b-close" id="prints" data-depth="2"></div>
+      <div data-hf-id="hf-sojs" class="beat b-close" id="stripe" data-depth="3"><i data-hf-id="hf-cno1" class="red"></i><i data-hf-id="hf-mdf0" class="yellow"></i><i data-hf-id="hf-37rx" class="green"></i><i data-hf-id="hf-hq0w" class="blue"></i></div>
+    </div>
+
+    <script type="module">
+      import anchors from "./assets/images/anchors.json" with { type: "json" };
+      import shots from "./assets/images/prints/girl-and-flowers/manifest.json" with { type: "json" };
+      import transcript from "./scenes/nobl-film-tutorial/analog-process/data/transcript.json" with { type: "json" };
+      import cues from "./scenes/nobl-film-tutorial/analog-process/data/cues.json" with { type: "json" };
+      import paper from "./assets/textures/paper-black-12/manifest.json" with { type: "json" };
+      import { paperBoil } from "./components/paper-boil.js";
+      import { mount as place } from "./components/place/index.js";
+      import { mount as paperSlide } from "./components/paper-slide/index.js";
+
+      const $ = (id) => document.getElementById(id);
+      const root = $("root");
+      if (Number(root.dataset.duration) !== cues.end) throw new Error(`analog-process: data-duration must be the VO's length, ${cues.end}`);
+
+      // ---------- Data into the page ----------
+      const shotDir = "assets/images/prints/girl-and-flowers/";
+      const [hero] = shots.prints; // the storefront's default paper
+      const photo = (host, file) => {
+        const im = document.createElement("img");
+        im.className = "photo";
+        im.alt = "";
+        im.src = shotDir + file;
+        $(host).append(im);
+        return im;
+      };
+      photo("print", hero.file);
+      photo("char-print", hero.file);
+      photo("char-neg", shots.negative.file);
+      $("char-neg-name").textContent = shots.negative.name;
+      $("char-print-name").textContent = hero.name;
+      // "Nobl Film v5.0": the name is tracked uppercase, the version stays v5.0.
+      const version = shots.product.split(" ").pop();
+      $("product").innerHTML = `${shots.product.slice(0, -version.length)}<span class="version"></span>`;
+      $("product").querySelector(".version").textContent = version;
+      // Film base between the frames: unexposed film on the lamp, as nobl-film computed it.
+      const base = `rgb(${shots.negative.base.map((v) => Math.round(v * 255)).join(", ")})`;
+      $("char-neg").style.background = base;
+      const cards = shots.prints.map((p) => {
+        const card = document.createElement("div");
+        card.innerHTML = `<div class="print-paper"></div><p class="small"></p>`;
+        card.querySelector(".print-paper").append(Object.assign(document.createElement("img"), { className: "photo", alt: "", src: shotDir + p.file }));
+        card.querySelector("p").textContent = p.name;
+        $("prints").append(card);
+        return card;
+      });
+
+      await document.fonts.ready;
+      await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+
+      // ---------- Ground and cutouts ----------
+      paperBoil($("paper"), { manifest: paper });
+      const css = getComputedStyle(root);
+      const tok = (name) => css.getPropertyValue(name).trim();
+      const secs = (name) => parseFloat(tok(name));
+      // Cutouts keep their photographed colours: no screen print (collage SYSTEM.md, Cutouts).
+
+      const c = collage.setup({ anchors });
+      const frames = c.negativeStrip("strip", { frames: 3, src: shotDir + shots.negative.file, every: 1, screen: false, vertical: true });
+      $("strip").style.background = base;
+      const kept = frames[1];
+      const positive = document.createElement("img");
+      positive.src = shotDir + shots.photo;
+      positive.style.cssText = "position:absolute;inset:0;opacity:0";
+      kept.insertBefore(positive, kept.querySelector("span"));
+
+      // ---------- Accents, built at rest before anything is placed ----------
+      const arrow = c.arrow({ from: "film-label", to: c.feature("camera", "film-roll") });
+      const keeper = c.keeper({ around: kept });
+      const leaders = [
+        c.leader({ from: "lab-clunky", to: c.feature("enlarger", "head") }),
+        c.leader({ from: "lab-expensive", to: c.feature("enlarger", "lens") }),
+        c.leader({ from: "lab-rare", to: c.feature("enlarger", "column") }),
+      ];
+      const lens = c.feature("enlarger", "lens");
+      const burst = c.sunburst({ at: lens });
+      const sheet = ["paper-tl", "paper-tr", "paper-br", "paper-bl"].map((n) => c.feature("enlarger", n));
+      $("easel").setAttribute("viewBox", `0 0 ${c.W} ${c.H}`);
+      $("easel").querySelector("polygon").setAttribute("points", sheet.map((p) => p.join(",")).join(" "));
+      const accents = [arrow, keeper, ...leaders, burst];
+      gsap.set(accents, { opacity: 0 });
+
+      // ---------- Time: everything from the VO's words ----------
+      const FPS = Number(root.dataset.fps);
+      const word = (i) => transcript.words[i].start;
+      const beat = Object.fromEntries(cues.beats.map((b) => [b.id, b]));
+      const T = (id) => word(beat[id].word);
+      const stress = (id) => word(beat[id].stress);
+      const mark = (id, name) => word(cues.marks[id][name]);
+      const twos = (t) => (Math.round((t * FPS) / 2) * 2) / FPS;
+      const ends = Object.fromEntries(cues.beats.map((b, i) => [b.id, cues.beats[i + 1] ? T(cues.beats[i + 1].id) : cues.end]));
+      const placeFrames = Number(tok("--place-frames"));
+
+      const tl = gsap.timeline({ paused: true });
+      const show = (t, at) => tl.set(t, { opacity: 1 }, at);
+      const hide = (t, at) => tl.set(t, { opacity: 0 }, at);
+      // The stressed word's highlight is laid down like the element placements.
+      const highlight = (el, at) => tl.fromTo(el, { "--hl": 0 }, { "--hl": 1, duration: placeFrames / FPS, ease: `steps(${placeFrames})` }, at);
+      // A beat's elements leave together on its cut.
+      const cut = (id, at = ends[id]) => hide(`.b-${id}`, at);
+
+      // load: the roll, then the camera on its circle; the label names the
+      // roll inside the camera; the headline's highlight lands on "analog".
+      show("#load-circle", T("load"));
+      place("#roll", { from: { y: "-4cqh", rotation: -6 } }, tl, mark("load", "roll"));
+      place("#camera", { from: { y: "5cqh", rotation: 3 } }, tl, mark("load", "camera"));
+      place("#film-label", {}, tl, mark("load", "label"));
+      show(arrow, mark("load", "label") + (placeFrames + 1) / FPS);
+      place("#load-head", {}, tl, mark("load", "headline"));
+      highlight("#load-head .mark", stress("load"));
+      cut("load");
+      hide(arrow, ends.load);
+
+      // develop: the negative strip; the keeper mark picks the middle frame.
+      place("#strip", { from: { y: "-6cqh", rotation: 2 } }, tl, T("develop"));
+      show(keeper, stress("develop"));
+
+      // scan: the camera rig lands on "digital"; on "invert" the kept frame
+      // swaps from negative to positive, on a frame of twos, no fade.
+      place("#rig", { from: { y: "6cqh", rotation: 3 } }, tl, stress("scan"));
+      show(positive, twos(mark("scan", "invert")));
+
+      // turn: a fresh sheet covers the scan on "But"; highlight on "fully".
+      paperSlide(root, { manifest: paper }, tl, T("turn"));
+      cut("develop", T("turn"));
+      cut("scan");
+      hide(keeper, T("turn"));
+      place("#turn-head", {}, tl, T("turn") + 2 / FPS);
+      highlight("#turn-head .mark", stress("turn"));
+      cut("turn");
+
+      // enlarge: the enlarger on its circle; three labels, one per word,
+      // cleared before "shine"; light at the lens; paper on the baseboard.
+      show("#enl-circle", T("enlarge"));
+      place("#enlarger", { from: { y: "5cqh", rotation: -2 } }, tl, T("enlarge"));
+      ["clunky", "expensive", "rare"].forEach((name, i) => {
+        place(`#lab-${name}`, {}, tl, mark("enlarge", name));
+        show(leaders[i], mark("enlarge", name) + placeFrames / FPS);
+      });
+      hide(["#lab-clunky", "#lab-expensive", "#lab-rare", ...leaders], mark("enlarge", "clear"));
+      gsap.set(burst, { svgOrigin: `${lens[0]} ${lens[1]}` });
+      place(burst, { from: { scale: 0.6 } }, tl, mark("enlarge", "light"));
+      place("#easel", { from: { y: "-3cqh" } }, tl, mark("enlarge", "paper") - placeFrames / FPS);
+      cut("enlarge");
+      hide(burst, ends.enlarge);
+
+      // print: the sheet in the tray comes up from paper white, fully up by
+      // "appears"; then the exact pixels (the filter is lifted), and hold.
+      place("#print", {}, tl, T("print"));
+      const develop = secs("--dur-develop");
+      const funcs = document.querySelectorAll("#develop feComponentTransfer > *");
+      tl.fromTo(funcs, { attr: { exponent: 0 } }, { attr: { exponent: 1 }, duration: develop, ease: tok("--ease-develop") }, stress("print") - develop);
+      tl.set("#print .photo", { filter: "none" }, stress("print"));
+      cut("print");
+
+      // character: the print beside the negative it came from, equal size.
+      show(["#char-print", "#char-print-name"], T("character"));
+      place(["#char-neg", "#char-neg-name"], { from: { y: "-4cqh", rotation: -3 } }, tl, mark("character", "negative"));
+      place("#char-head", {}, tl, mark("character", "headline"));
+      highlight("#char-head .mark", stress("character"));
+      cut("character");
+
+      // close: the mark on "Nobl Film"; seven prints of the same negative,
+      // one at a time, the last on "papers"; the stripe closes the frame.
+      place(["#logo", "#product"], {}, tl, mark("close", "logo"));
+      const first = mark("close", "prints"), last = mark("close", "papers");
+      cards.forEach((card, i) => {
+        place(card, { from: { y: "4cqh", rotation: i % 2 ? 3 : -3 } }, tl, first + ((last - first) * i) / (cards.length - 1));
+      });
+      place("#stripe", { from: { y: "2cqh" } }, tl, transcript.words[cues.marks.close.papers].end);
+      tl.set({}, {}, cues.end);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["analog-process"] = tl;
+    </script>
+  </body>
+</html>
