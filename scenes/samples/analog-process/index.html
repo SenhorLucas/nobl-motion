@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=1920, height=1080" />
     <link rel="stylesheet" href="brand/tokens.css" />
     <link rel="stylesheet" href="brand/collage/collage.css" />
+    <link rel="stylesheet" href="components/paper-slide/style.css" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
     <script src="brand/collage/collage.js"></script>
     <style>
@@ -14,7 +15,6 @@
       .plane { inset: 0; width: 100%; height: 100%; }
       .plane > * { position: absolute; }
       #paper { inset: 0; width: 100%; height: 100%; }
-      #sheet { inset: 0; z-index: 9; transform: translateX(105%); box-shadow: -1cqmin 0 3cqmin rgba(26, 23, 20, 0.25); }
 
       /* Beat 1: expose */
       #circle1 { --c: 6.6; --r: 0.4; width: calc(5.2 * var(--gy)); aspect-ratio: 1; }
@@ -34,32 +34,31 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="analog-process" data-start="0" data-duration="12" data-fps="24" data-width="1920" data-height="1080">
-      <div class="plane" id="p0" data-depth="0">
-        <div id="paper"></div>
+    <div data-hf-id="hf-z8dh" id="root" data-composition-id="analog-process" data-start="0" data-duration="12" data-fps="24" data-width="1920" data-height="1080">
+      <div data-hf-id="hf-xgnh" class="plane" id="p0" data-depth="0">
+        <div data-hf-id="hf-e7mx" id="paper"></div>
       </div>
-      <div class="plane" id="p1" data-depth="1">
-        <div class="circle yellow g b1" id="circle1"></div>
-        <div class="blue b4" id="block"></div>
+      <div data-hf-id="hf-vevd" class="plane" id="p1" data-depth="1">
+        <div data-hf-id="hf-tk99" class="circle yellow g b1" id="circle1"></div>
+        <div data-hf-id="hf-ibl3" class="blue b4" id="block"></div>
       </div>
-      <div class="plane" id="p2" data-depth="2">
-        <div class="cutout g b1" id="camera" data-asset="rolleiflex.png">
-          <img src="assets/placeholder/rolleiflex.png" alt="" data-color-grading='{"intensity":1,"effects":{"monoScreen":1,"monoScreenSize":0.2,"monoScreenAngle":0.25,"monoScreenSpread":0.3,"monoScreenShape":0,"monoScreenInvert":0},"palette":["#1A1714","#FAF6EC"]}' />
+      <div data-hf-id="hf-cyo9" class="plane" id="p2" data-depth="2">
+        <div data-hf-id="hf-c356" class="cutout g b1" id="camera" data-asset="rolleiflex.png">
+          <img data-hf-id="hf-c25h" src="assets/placeholder/rolleiflex.png" alt="" data-color-grading='{"intensity":1,"effects":{"monoScreen":1,"monoScreenSize":0.2,"monoScreenAngle":0.25,"monoScreenSpread":0.3,"monoScreenShape":0,"monoScreenInvert":0},"palette":["#1A1714","#FAF6EC"]}' />
         </div>
-        <div class="g gs b2" id="neg"></div>
-        <div class="g gs b3" id="strip"></div>
-        <div class="cutout g b4" id="person" data-asset="press-photographer.png">
-          <img src="assets/placeholder/press-photographer.png" alt="" data-color-grading='{"intensity":1,"effects":{"monoScreen":1,"monoScreenSize":0.18,"monoScreenAngle":0.25,"monoScreenSpread":0.3,"monoScreenShape":0,"monoScreenInvert":0},"palette":["#1A1714","#FAF6EC"]}' />
+        <div data-hf-id="hf-1b9r" class="g gs b2" id="neg"></div>
+        <div data-hf-id="hf-jy9w" class="g gs b3" id="strip"></div>
+        <div data-hf-id="hf-0lbs" class="cutout g b4" id="person" data-asset="press-photographer.png">
+          <img data-hf-id="hf-jae9" src="assets/placeholder/press-photographer.png" alt="" data-color-grading='{"intensity":1,"effects":{"monoScreen":1,"monoScreenSize":0.18,"monoScreenAngle":0.25,"monoScreenSpread":0.3,"monoScreenShape":0,"monoScreenInvert":0},"palette":["#1A1714","#FAF6EC"]}' />
         </div>
       </div>
-      <div class="plane" id="p3" data-depth="3">
-        <div class="step g b1"><span class="chapter">01.</span><span class="label-box">Expose</span></div>
-        <div class="step g b2"><span class="chapter">02.</span><span class="label-box">Develop</span></div>
-        <div class="step g b3"><span class="chapter">03.</span><span class="label-box">Enlarge</span></div>
-        <div class="step g b4"><span class="chapter">04.</span><span class="label-box">Print</span></div>
-        <h2 class="headline h2 g b4" id="headline">Light, silver, <span class="mark">paper</span>.</h2>
+      <div data-hf-id="hf-dn9p" class="plane" id="p3" data-depth="3">
+        <div data-hf-id="hf-ugf4" class="step g b1"><span data-hf-id="hf-tacn" class="chapter">01.</span><span data-hf-id="hf-a7wp" class="label-box">Expose</span></div>
+        <div data-hf-id="hf-34az" class="step g b2"><span data-hf-id="hf-v320" class="chapter">02.</span><span data-hf-id="hf-bf3y" class="label-box">Develop</span></div>
+        <div data-hf-id="hf-z66y" class="step g b3"><span data-hf-id="hf-kq51" class="chapter">03.</span><span data-hf-id="hf-6901" class="label-box">Enlarge</span></div>
+        <div data-hf-id="hf-geh9" class="step g b4"><span data-hf-id="hf-1e1y" class="chapter">04.</span><span data-hf-id="hf-sg3g" class="label-box">Print</span></div>
+        <h2 data-hf-id="hf-plfh" class="headline h2 g b4" id="headline">Light, silver, <span data-hf-id="hf-eds8" class="mark">paper</span>.</h2>
       </div>
-      <div id="sheet"></div>
     </div>
 
     <script type="module">
@@ -67,6 +66,8 @@
       import cues from "./scenes/samples/analog-process/data/cues.json" with { type: "json" };
       import paper from "./assets/textures/paper-black-12/manifest.json" with { type: "json" };
       import { paperBoil } from "./components/paper-boil.js";
+      import { mount as place } from "./components/place/index.js";
+      import { mount as paperSlide } from "./components/paper-slide/index.js";
 
       await document.fonts.ready;
       const c = collage.setup({ anchors });
@@ -80,7 +81,6 @@
 
       // The paper boils: a new sheet every --boil-every frames; nothing moves.
       paperBoil($("paper"), { manifest: paper });
-      paperBoil($("sheet"), { manifest: paper, seed: 2 });
 
       // Accents and textures, each anchored (built at rest, before any camera move).
       const lens = c.feature("camera", "taking-lens");
@@ -101,9 +101,6 @@
       const tl = gsap.timeline({ paused: true });
       const show = (sel, at) => { tl.set(sel, { opacity: 1 }, at); };
       const hide = (sel, at) => { tl.set(sel, { opacity: 0 }, at); };
-      // Placed by hand: 3 held frames, no tweened ease.
-      const place = (sel, at, from = { y: "3cqh", rotation: -2 }) =>
-        tl.fromTo(sel, { ...from, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, duration: step(3), ease: "steps(3)" }, at);
       // No drift or push-in inside a beat: a landed frame holds still and the
       // motion comes from elements being placed. The camera only moves for
       // the push-through transition below.
@@ -112,7 +109,7 @@
 
       // Beat 1: expose. Light at the taking lens, then push through it. The
       // type plane stays put; the sunburst leaves as the dive starts.
-      place(".b1.step", T.expose + 0.2);
+      place(".b1.step", {}, tl, T.expose + 0.2);
       tl.fromTo(burst, { opacity: 0, scale: 0.6, transformOrigin: `${lens[0]}px ${lens[1]}px` }, { opacity: 1, scale: 1, duration: step(6), ease: "steps(3)" }, T.expose + 0.9);
       hide(burst, T.develop - 0.55);
       tl.set(scene, { transformOrigin: `${lens[0]}px ${lens[1]}px` }, T.develop - 0.55);
@@ -122,21 +119,20 @@
 
       // Beat 2: develop. The strip lands, the keeper mark picks frame 24.
       show(".b2", T.develop);
-      place("#neg", T.develop, { y: "-6cqh", rotation: 3 });
-      place(".b2.step", T.develop + 0.3);
+      place("#neg", { from: { y: "-6cqh", rotation: 3 } }, tl, T.develop);
+      place(".b2.step", {}, tl, T.develop + 0.3);
       tl.set(keep2, { opacity: 1 }, T.develop + 1.6);
       // Paper slide: a fresh sheet covers the desk, then becomes it.
-      tl.to("#sheet", { x: "0%", duration: step(10), ease: "steps(5)" }, T.enlarge - step(10));
+      paperSlide(c.root, { manifest: paper }, tl, T.enlarge);
       hide(".b2", T.enlarge);
       tl.set(keep2, { opacity: 0 }, T.enlarge);
-      tl.set("#sheet", { x: "105%" }, T.enlarge);
       reset(T.enlarge);
 
       // Beat 3: enlarge. Bands placed one stop at a time; keeper on 16s.
       show(".b3", T.enlarge);
       tl.set(bands, { opacity: 0 }, T.enlarge);
       bands.forEach((b, i) => tl.set(b, { opacity: 1 }, T.enlarge + 0.25 + i * step(4)));
-      place(".b3.step", T.enlarge + 0.1);
+      place(".b3.step", {}, tl, T.enlarge + 0.1);
       tl.set(keep3, { opacity: 1 }, T.enlarge + 1.7);
 
       // Match cut: the chosen band becomes the blue block, which takes its place.
@@ -146,9 +142,9 @@
       show("#block", T.print);
       tl.set("#block", onBand, T.print);
       tl.to("#block", { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: step(6), ease: "steps(3)" }, T.print + step(4));
-      place("#person", T.print + 0.45, { y: "8cqh", rotation: 3 });
-      place(".b4.step", T.print + 0.3);
-      place("#headline", T.print + 0.7);
+      place("#person", { from: { y: "8cqh", rotation: 3 } }, tl, T.print + 0.45);
+      place(".b4.step", {}, tl, T.print + 0.3);
+      place("#headline", {}, tl, T.print + 0.7);
 
       // Captions stand in for the narrator: one line per beat.
       cues.beats.forEach((b, i) => {

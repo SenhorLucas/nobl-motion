@@ -1,0 +1,7 @@
+/* paper-slide: the sheet covers the whole frame, above every depth plane. */
+.paper-slide {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  box-shadow: var(--sheet-shadow);
+}

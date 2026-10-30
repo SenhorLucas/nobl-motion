@@ -114,6 +114,8 @@
   --r-pill: 999px;
   --hairline: 0.15cqmin;   /* PROPOSED: 1px web hairline is invisible on video */
   --stripe: 0.6cqmin;      /* the 5-6px stripe rule, scaled */
+  --sheet-shadow: -1cqmin 0 3cqmin rgba(26, 23, 20, 0.25); /* a sheet's leading edge (paper-slide) */
+  --object-shadow: 0 0.5cqmin 1.6cqmin rgba(26, 23, 20, 0.22); /* a print or film lying on the paper */
 
   /* ---------- Motion: PROPOSED, see brand/motion.md ----------
    * Eases are GSAP names (read with getComputedStyle, trimmed). Durations in
@@ -132,6 +134,10 @@
   --stagger-item: 0.06s;
   --hold-base: 0.5s;       /* read hold = base + per-word x words */
   --hold-per-word: 0.3s;
+  /* Collage motion counts in frames, not seconds (brand/collage/SYSTEM.md). */
+  --place-frames: 3;       /* components/place: put down by hand over N held frames */
+  --slide-frames: 10;      /* components/paper-slide: a fresh sheet covers the frame */
+  --slide-steps: 5;        /*   ...in this many held positions */
 
   /* ---------- Texture ---------- */
   --grain-opacity: 0.18;   /* store's darkroom grain overlay */
