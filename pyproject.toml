@@ -1,0 +1,32 @@
+# Python environment for scripts/ (voice_clean.py). `uv sync`, then
+# `uv run scripts/voice_clean.py ...` and `uv run pytest`.
+# colour_check.py keeps its own inline (PEP 723) dependencies.
+[project]
+name = "nobl-motion-scripts"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "numpy>=1.26,<2",
+  "scipy>=1.11",
+  "soundfile>=0.12",
+  "faster-whisper>=1.1",
+  # DeepFilterNet 0.5.6 (its last release) is tested here with torch 2.2.2.
+  # torch 2.0.1's arm64 wheel is tagged x86_64, so uv reinstalls it on every
+  # run. torch < 2.3 needs numpy < 2.
+  "deepfilternet==0.5.6",
+  "torch==2.2.2",
+  "torchaudio==2.2.2",
+]
+
+[project.optional-dependencies]
+dereverb = ["nara-wpe>=0.0.11"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["scripts"]
+testpaths = ["scripts/voiceclean/tests"]

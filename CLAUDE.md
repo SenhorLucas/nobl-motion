@@ -15,6 +15,8 @@ a colour scientist, so small details and colour accuracy matter.
   (see `assets/textures/README.md`).
 - `scenes/<video>/<scene>/` `spec.md`, `index.html`, `data/`.
 - `scripts/stage.mjs`, `render.mjs`, `colour_check.py`, `prepare_textures.py`. `renders/` (gitignored).
+- `scripts/voice_clean.py`: voice-over and talking-head cleanup (cuts pauses, partial
+  isolation, −16 LUFS). Python env: `uv sync`. See `docs/voice-clean.md`.
 
 **Staging.** HyperFrames' check/snapshot/preview/render work on the root
 `index.html` only, so `node scripts/stage.mjs <dir> [9x16]` copies a
