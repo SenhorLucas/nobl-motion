@@ -12,3 +12,4 @@ installed with `npx hyperframes add` are listed here too once a scene uses them.
 - `arrive-as` (`components/arrive-as/`) — travel that lands an object exactly where it sits in the next photo (roll → cassette, negative → carrier), from measured poses — `from`, `to`, `ease` — all ratios.
 - `film-strip` (`components/film-strip/`) — a generated negative strip on its computed film base, frames developing in left to right; `card` for a single negative or print — `frames`, `start`, `base`, `src`, `portrait`; card `src`, `width`, `pad`, `ground` — all ratios.
 - `develop` (`components/develop/`) — a print coming up out of the paper white (gamma filter, lifted at the end for exact pixels) — `from`, `to`, `ease` — all ratios.
+- `compose` (`components/compose/`) — make-room layout: cutouts placed and centred by their measured `bbox`, centre/half regions — `aspect`, `bbox`, `height`, `at` — all ratios.
