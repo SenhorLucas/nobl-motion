@@ -1,5 +1,9 @@
 # Motion
 
+The live motion rules for the collage system are in
+`brand/collage/SYSTEM.md` (Motion); they win over this draft where the two
+differ. New motion rules go there, not here.
+
 Status: **draft. The open decisions (below) need Lucas.** The sources say
 almost nothing about video motion; the store's one rule is for UI.
 
