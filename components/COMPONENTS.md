@@ -11,3 +11,4 @@ installed with `npx hyperframes add` are listed here too once a scene uses them.
 - `state-swap` (`components/state-swap/`) — one object's states in one box (same-canvas photos, a screen's negative/positive), swapped on twos by visibility; `flip` turns it round like a card — `states`, `card`, `fps` — all ratios.
 - `arrive-as` (`components/arrive-as/`) — travel that lands an object exactly where it sits in the next photo (roll → cassette, negative → carrier), from measured poses — `from`, `to`, `ease` — all ratios.
 - `film-strip` (`components/film-strip/`) — a generated negative strip on its computed film base, frames developing in left to right; `card` for a single negative or print — `frames`, `start`, `base`, `src`, `portrait`; card `src`, `width`, `pad`, `ground` — all ratios.
+- `develop` (`components/develop/`) — a print coming up out of the paper white (gamma filter, lifted at the end for exact pixels) — `from`, `to`, `ease` — all ratios.
