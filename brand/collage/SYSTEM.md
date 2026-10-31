@@ -23,7 +23,7 @@ found text. Textures come from the photographer's desk.
 | 02 | Block field (blue) | Grounds a second object or groups a data panel | Snaps to the grid; touches a frame edge or the hero | 1 |
 | 03 | Giant numeral (blue) | Type as shape: a number that matters (ISO, stop, year) | Behind the hero; it is the beat's number | 1 |
 | 04 | Highlight (yellow) | The one word the narrator stresses | That word | 1 |
-| 05 | Sunburst (red) | **Light**, radiating from its source | A lens, flash, lamp or enlarger head (`sunburst({ at })`) | 1 per section |
+| 05 | Sunburst (red) | **Light**, radiating from its source, on the word that names the light ("shooting", "expose", "flash") | A lens, flash, lamp or enlarger head (`sunburst({ at })`) | 1 per section |
 | 06 | Arrow (red, hand-drawn) | From a label to the exact feature it names | Label element → feature point (`arrow({ from, to })`) | 1 |
 | 07 | Leader line (black hairline) | Ties a name to its target | Both ends anchored (`leader({ from, to })`) | 2 |
 | 08 | Tick scale (red) | Measures something real: stops, nm, frame numbers | Along the thing it measures, with values and unit (`ticks()`) | 1 |
