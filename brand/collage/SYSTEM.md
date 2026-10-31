@@ -118,6 +118,12 @@ once. That reads as a slideshow, with no flow.
 - **Titles can carry across beats** and change with the story. Example:
   "Half analog" has its bottom half peeled off, and becomes whole again on
   "fully".
+- **Make room.** A lone subject sits centred. When a new thing arrives, what
+  is on screen moves aside to make room for it (travel on `--ease-move`).
+  Two things split the frame into halves, each centred on its half, at
+  similar visual weight: the second one isn't shrunk to fit. When things
+  leave, what remains goes back to the centre and can grow. Any other
+  layout is spelled out in the spec.
 - **The paper boils; nothing jitters.** The paper is swapped for another sheet
   of the same stock every `--boil-every` frames (`components/paper-boil.js`).
   No offset jitter on paper, accents or edges. Boil lives only in paper and
