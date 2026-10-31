@@ -76,6 +76,7 @@
    * PROPOSED values; ratios follow the store's display/headline/title/body.
    * Floor: 2.6cqmin (28px at 1080), what a phone can read (HyperFrames check).
    * Nothing a viewer reads goes below it. */
+  --t-hero: 13cqmin;      /* 140px: a title that carries a whole scene ("Half analog") */
   --t-display: 10cqmin;   /* 108px at 1080: hero word, one line */
   --t-headline: 6.5cqmin; /* 70px: section/beat title */
   --t-title: 4.4cqmin;    /* 48px: card titles, chart titles */
@@ -136,6 +137,7 @@
   --hold-per-word: 0.3s;
   /* Collage motion counts in frames, not seconds (brand/collage/SYSTEM.md). */
   --place-frames: 3;       /* components/place: put down by hand over N held frames */
+  --peel-cut: 0.3;         /* a title cut in two: the cut sits this fraction of the cap height above the baseline */
   --slide-frames: 10;      /* components/paper-slide: a fresh sheet covers the frame */
   --slide-steps: 5;        /*   ...in this many held positions */
 
