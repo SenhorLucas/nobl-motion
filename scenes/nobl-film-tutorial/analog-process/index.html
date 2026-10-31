@@ -5,175 +5,164 @@
     <meta name="viewport" content="width=1920, height=1080" />
     <link rel="stylesheet" href="brand/tokens.css" />
     <link rel="stylesheet" href="brand/collage/collage.css" />
-    <link rel="stylesheet" href="components/paper-slide/style.css" />
+    <link rel="stylesheet" href="components/film-strip/style.css" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
     <script src="brand/collage/collage.js"></script>
     <style>
-      /* The opening of the Nobl Film tutorial: the analog process from loading
-       * film to a print. Spec: ./spec.md. Every time comes from the VO's word
-       * timings (data/transcript.json, beats and marks in data/cues.json).
-       * Authored at 16:9; the container queries at the end re-lay it out for
-       * 9:16 and 1:1. The camera never moves: elements are placed and cut. */
+      /* The opening of the Nobl Film tutorial: the analog process, from
+       * loading the roll to seven Nobl Film papers. Beats 1-4 were the flow
+       * test of docs/specs/analog-process-test.md (revised after Lucas's
+       * review of v1, 30 Oct); 5-8 follow the same rules. Spec: ./spec.md. Every time comes
+       * from the VO's words (data/transcript.json, beats and marks in
+       * data/cues.json); every measured position from
+       * assets/images/anchors.json. One roll, then one strip, carries the
+       * story, then the sheet of paper that becomes the print: nothing is
+       * cleared, each thing turns into the next.
+       * Authored at 16:9; 9:16 and 1:1 are not laid out yet. */
       #paper { inset: 0; }
-      .beat { opacity: 0; }
       .headline .mark::before { transform: scaleX(var(--hl, 0)); transform-origin: 0 50%; }
-      .photo { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-      /* load */
-      #load-circle { width: 84cqmin; aspect-ratio: 1; left: calc(62cqw - 42cqmin); top: calc(50cqh - 42cqmin); }
-      #camera { width: 92cqmin; aspect-ratio: 1000 / 667; left: calc(62cqw - 46cqmin); top: calc(50cqh - 30.67cqmin); }
-      #roll { width: 40cqmin; aspect-ratio: 1; left: 4cqw; top: 26cqh; }
-      #film-label { left: 5cqw; top: 82cqh; }
-      #load-head { left: 5cqw; top: 7cqh; }
+      /* ---------- load + develop: the Canon A1 and the roll ----------
+       * #a1 is the A1 photos' shared 3840 x 2560 canvas: every back view fills
+       * it, so the body sits at the same pixels in each and a swap is a state
+       * change, not a cut. The front view is a different shot: it is shifted
+       * (in JS, from the bodies' measured boxes) so its body lands on the
+       * back's. The roll and the strip live in the same box. */
+      #a1 { width: 150cqmin; aspect-ratio: 3840 / 2560; left: calc(50cqw - 63.75cqmin); top: calc(56cqh - 52cqmin); }
+      #a1 > *, #cam > *, #roll-group > * { position: absolute; }
+      #cam, .state { inset: 0; }
+      .state { opacity: 0; }
+      #load-circle { width: 70cqmin; aspect-ratio: 1; left: calc(50cqw - 33.5cqmin); top: calc(56cqh - 39cqmin); }
+      #roll { inset: 0; }
+      #label { width: 0; height: 0; }
+      #label .label-box { position: absolute; left: 0; top: 0; transform: translateX(-50%); white-space: nowrap; }
+      #load-head { left: 5cqw; top: 6cqh; }
 
-      /* develop + scan */
-      #strip { width: 26cqmin; height: 98cqmin; left: calc(30cqw - 13cqmin); top: calc(50cqh - 49cqmin); }
-      #rig { height: 128cqmin; aspect-ratio: 3 / 4; left: calc(64cqw - 50cqmin); top: calc(50cqh - 58cqmin); }
+      /* The strip comes out of the cassette's lip: #pull clips it there.
+       * #lay carries it flat onto the copy stand's bed (components/lay-flat);
+       * #strip itself only slides out. */
+      #pull { overflow: hidden; }
+      #lay, #bed-lay { position: absolute; left: 0; top: 0; }
 
-      /* turn */
-      #turn-head { left: 5cqw; top: calc(50cqh - 6cqmin); }
+      /* ---------- scan ---------- */
+      /* "Half analog" carries the scan and the turn: one size throughout
+       * (text never scales); placed and cut in JS from the font's metrics. */
+      #title { left: 0; top: 0; z-index: 10; font-size: var(--t-hero); }
+      #title .copy { white-space: nowrap; }
+      #title-bottom { position: absolute; inset: 0; }
+      .w1 { display: inline-grid; justify-items: end; }
+      .w1 > * { grid-area: 1 / 1; }
+      /* The copy stand and the strip on its bed move as one. */
+      #stand-group { aspect-ratio: 3024 / 4032; }
+      #stand-group > * { position: absolute; }
+      #stand { inset: 0; }
+      #flash { inset: 0; z-index: 11; background: var(--surface); opacity: 0; }
 
-      /* enlarge */
-      #enl-circle { width: 88cqmin; aspect-ratio: 1; left: calc(36cqw - 44cqmin); top: calc(50cqh - 44cqmin); }
-      #enlarger { height: 104cqmin; aspect-ratio: 1086 / 1530; left: calc(36cqw - 36.9cqmin); top: calc(50cqh - 55cqmin); }
-      #easel { inset: 0; width: 100%; height: 100%; }
-      #easel polygon { fill: var(--surface); }
-      #lab-clunky { left: 68cqw; top: 16cqh; }
-      #lab-expensive { left: 68cqw; top: 40cqh; }
-      #lab-rare { left: 68cqw; top: 64cqh; }
+      /* The computer is drawn, not photographed. */
+      #screen { width: 72cqmin; }
+      #screen .bezel { padding: 1.2cqmin; background: var(--leader-black); border-radius: var(--r-sm, 0.8cqmin); box-shadow: var(--object-shadow); }
+      #screen .display { position: relative; aspect-ratio: 16 / 10; background: var(--darkroom-raised); overflow: hidden; }
+      #screen .display::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2.4cqmin; background: var(--darkroom); border-bottom: var(--hairline) solid var(--darkroom-line); }
+      #screen .display img { position: absolute; top: 4.4cqmin; bottom: 2cqmin; left: 50%; height: calc(100% - 6.4cqmin); aspect-ratio: 2 / 3; translate: -50% 0; }
+      #screen .neck { width: 8cqmin; height: 7cqmin; margin: 0 auto; background: var(--leader-black); }
+      #screen .foot { width: 24cqmin; height: 1.6cqmin; margin: 0 auto; background: var(--leader-black); border-radius: 0.8cqmin 0.8cqmin 0 0; }
+      #curves { position: absolute; right: 2%; bottom: 3%; width: 20%; aspect-ratio: 1; background: var(--darkroom); outline: var(--hairline) solid var(--darkroom-line); }
+      #curves path { fill: none; stroke-width: 1.6; opacity: 0.55; }
+      #curves .grid { stroke: var(--darkroom-line); stroke-width: 0.6; opacity: 1; }
+      #curves .r { stroke: var(--kodachrome-red); }
+      #curves .g { stroke: var(--kodachrome-green); }
+      #curves .b { stroke: var(--kodachrome-blue); }
 
-      /* print + character: a print is the photo on white paper, a negative
-       * the photo on its film base (the base colour comes from the data). */
-      .print-paper, .film-base { box-sizing: border-box; }
-      .print-paper { background: var(--surface); padding: 2.4cqmin; box-shadow: var(--object-shadow); }
-      .film-base { padding: 2cqmin; box-shadow: var(--object-shadow); }
-      .print-paper .photo, .film-base .photo { aspect-ratio: 2 / 3; height: auto; }
-      #print { width: 56cqmin; left: calc(50cqw - 28cqmin); top: calc(50cqh - 44.6cqmin); }
-      #print .photo { filter: url(#develop); }
-      #char-neg { width: 37cqmin; left: 47cqw; top: calc(46cqh - 29cqmin); }
-      #char-print { width: 37cqmin; left: calc(47cqw + 44cqmin); top: calc(46cqh - 29.6cqmin); }
-      .char-name { width: 37cqmin; top: calc(46cqh + 26cqmin); }
-      #char-neg-name { left: 47cqw; }
-      #char-print-name { left: calc(47cqw + 44cqmin); }
-      #char-head { left: 5cqw; top: calc(46cqh - 12cqmin); width: 38cqw; }
-
-      /* close */
+      /* ---------- enlarge, print, character, close ----------
+       * Sizes and places come from JS (measured from anchors); a print is
+       * the photo on white paper, a negative the photo on its film base. */
+      #enlarger { aspect-ratio: 1086 / 1530; }
+      #beam { inset: 0; width: 100%; height: 100%; }
+      #beam polygon { fill: var(--kodachrome-red); opacity: 0.2; }
+      #proj { left: 0; top: 0; }
+      #proj img { width: 100%; height: 100%; display: block; }
+      #tray { box-sizing: border-box; background: var(--darkroom-raised); border: 1.6cqmin solid var(--darkroom); border-radius: 1.6cqmin; box-shadow: var(--object-shadow); }
+      .name { text-align: center; }
+      #char-head { left: 5cqw; }
       #logo { width: 22cqmin; aspect-ratio: 1; left: calc(50cqw - 11cqmin); top: 7cqh; }
-      #product { left: 0; width: 100cqw; top: calc(7cqh + 25cqmin); text-align: center; }
+      #product { left: 0; width: 100cqw; top: calc(7cqh + 24cqmin); text-align: center; }
       #product .version { text-transform: none; }
-      #prints { left: 5cqw; width: 90cqw; top: calc(7cqh + 33cqmin); display: grid; grid-template-columns: repeat(7, 1fr); gap: 2.4cqmin; }
-      #prints > div { opacity: 0; }
-      #prints .print-paper { padding: 1.2cqmin; }
-      #prints .small { margin-top: 1.4cqmin; }
       #stripe { left: 0; bottom: 0; width: 100cqw; height: var(--stripe); display: flex; }
       #stripe i { flex: 1; }
-      #stripe .green { background: var(--kodachrome-green); }
-
-      /* ---------- 9:16 ---------- */
-      @container (aspect-ratio < 0.8) {
-        #load-head { top: 6cqh; }
-        #roll { width: 34cqmin; left: 5cqw; top: 13cqh; }
-        #load-circle { left: calc(50cqw - 42cqmin); top: calc(56cqh - 42cqmin); }
-        #camera { left: calc(50cqw - 46cqmin); top: calc(56cqh - 30.67cqmin); }
-        #film-label { top: 84cqh; }
-        #strip { width: 34cqmin; height: 128cqmin; left: 8cqw; top: 6cqh; }
-        #rig { height: 100cqmin; left: calc(66cqw - 40cqmin); top: 44cqh; }
-        #turn-head { top: 44cqh; width: 90cqw; }
-        #enl-circle { left: calc(46cqw - 44cqmin); top: calc(42cqh - 44cqmin); }
-        #enlarger { left: calc(42cqw - 36.9cqmin); top: calc(42cqh - 55cqmin); }
-        #lab-clunky { left: 66cqw; top: 17cqh; }
-        #lab-expensive { left: 66cqw; top: 31cqh; }
-        #lab-rare { left: 66cqw; top: 45cqh; }
-        #print { width: 78cqmin; left: calc(50cqw - 39cqmin); top: calc(50cqh - 56cqmin); }
-        #char-head { left: 5cqw; top: 14cqh; width: 90cqw; }
-        #char-neg, #char-print, .char-name { width: 42cqmin; }
-        #char-neg, #char-neg-name { left: 5cqw; }
-        #char-print, #char-print-name { left: calc(5cqw + 48cqmin); }
-        #char-neg, #char-print { top: 34cqh; }
-        .char-name { top: calc(34cqh + 63cqmin); }
-        #logo { top: 13cqh; }
-        #product { top: calc(13cqh + 25cqmin); }
-        #prints { top: calc(13cqh + 36cqmin); grid-template-columns: repeat(4, 1fr); row-gap: 4cqmin; }
-      }
-
-      /* ---------- 1:1 ---------- */
-      @container (0.8 <= aspect-ratio <= 1.25) {
-        #load-head { top: 7cqh; }
-        #roll { width: 26cqmin; left: 66cqw; top: 4cqh; }
-        #load-circle { width: 70cqmin; left: calc(50cqw - 35cqmin); top: calc(61cqh - 35cqmin); }
-        #camera { width: 80cqmin; left: calc(50cqw - 40cqmin); top: calc(61cqh - 26.67cqmin); }
-        #film-label { top: 89cqh; }
-        #strip { height: 92cqmin; left: calc(26cqw - 13cqmin); top: 4cqh; }
-        #rig { height: 110cqmin; left: calc(66cqw - 41cqmin); top: calc(50cqh - 52cqmin); }
-        #turn-head { top: 40cqh; width: 90cqw; }
-        #enl-circle { width: 78cqmin; left: calc(36cqw - 39cqmin); top: calc(50cqh - 39cqmin); }
-        #enlarger { height: 92cqmin; left: calc(34cqw - 32.6cqmin); top: calc(50cqh - 48cqmin); }
-        #lab-clunky, #lab-expensive, #lab-rare { left: 70cqw; }
-        #char-head { left: 5cqw; top: 8cqh; width: 90cqw; }
-        #char-neg, #char-print, .char-name { width: 34cqmin; }
-        #char-neg, #char-neg-name { left: 12cqw; }
-        #char-print, #char-print-name { left: calc(12cqw + 42cqmin); }
-        #char-neg, #char-print { top: 28cqh; }
-        .char-name { top: calc(28cqh + 51cqmin); }
-        #logo { width: 14cqmin; left: calc(50cqw - 7cqmin); top: 4cqh; }
-        #product { top: calc(4cqh + 16cqmin); }
-        #prints { left: 20cqw; width: 60cqw; top: calc(4cqh + 23cqmin); grid-template-columns: repeat(4, 1fr); row-gap: 2.4cqmin; }
-      }
+      #stripe .r { background: var(--kodachrome-red); }
+      #stripe .y { background: var(--kodachrome-yellow); }
+      #stripe .g { background: var(--kodachrome-green); }
+      #stripe .b { background: var(--kodachrome-blue); }
     </style>
   </head>
   <body>
-    <div data-hf-id="hf-4zf1" id="root" data-composition-id="analog-process" data-start="0" data-duration="45.262" data-fps="24" data-width="1920" data-height="1080">
-      <audio data-hf-id="hf-mgbb" id="vo" class="clip" src="scenes/nobl-film-tutorial/analog-process/audio/vo-clean.wav" data-start="0" data-duration="45.262" data-track-index="1" data-volume="1"></audio>
+    <div data-hf-id="hf-qhke" id="root" data-composition-id="analog-process" data-start="0" data-duration="45.262" data-fps="24" data-width="1920" data-height="1080">
+      <audio data-hf-id="hf-7quj" id="vo" class="clip" src="scenes/nobl-film-tutorial/analog-process/audio/vo-clean.wav" data-start="0" data-duration="45.262" data-track-index="1" data-volume="1"></audio>
       <div data-hf-id="hf-w46k" id="paper" data-depth="0"></div>
 
-      <!-- load -->
-      <div data-hf-id="hf-lhog" class="circle yellow beat b-load" id="load-circle" data-depth="1"></div>
-      <div data-hf-id="hf-ik7a" class="cutout beat b-load" id="roll" data-depth="2" data-asset="portra400.png"><img data-hf-id="hf-12h5" src="assets/images/film-roll/portra400.png" alt="" /></div>
-      <div data-hf-id="hf-0hzz" class="cutout beat b-load" id="camera" data-depth="2" data-asset="canonet-film-loaded.png"><img data-hf-id="hf-3xqi" src="assets/images/canonet/canonet-film-loaded.png" alt="" /></div>
-      <span data-hf-id="hf-6bl3" class="label-box beat b-load" id="film-label" data-depth="3">35mm film</span>
-      <h2 data-hf-id="hf-nc8c" class="headline h2 beat b-load" id="load-head" data-depth="3">Shooting <span data-hf-id="hf-quqa" class="mark">analog</span>.</h2>
+      <!-- load + develop -->
+      <div data-hf-id="hf-xl5r" class="circle yellow" id="load-circle" data-depth="1"></div>
+      <div data-hf-id="hf-lyei" id="a1" data-depth="2">
+        <div data-hf-id="hf-ftaq" id="cam">
+          <div data-hf-id="hf-hkd7" class="cutout state" id="cam-open" data-asset="canon-a1-back-open.png"><img data-hf-id="hf-kevf" src="assets/images/canon-a1-loading/canon-a1-back-open.png" alt="" /></div>
+          <div data-hf-id="hf-9zva" class="cutout state" id="cam-loaded" data-asset="canon-a1-back-open-loaded.png"><img data-hf-id="hf-wxxt" src="assets/images/canon-a1-loading/canon-a1-back-open-loaded.png" alt="" /></div>
+          <div data-hf-id="hf-uvee" class="cutout state" id="cam-semi" data-asset="canon-a1-back-semi-open-loaded.png"><img data-hf-id="hf-d6ms" src="assets/images/canon-a1-loading/canon-a1-back-semi-open-loaded.png" alt="" /></div>
+          <div data-hf-id="hf-k4db" class="cutout state" id="cam-closed" data-asset="canon-a1-back-closed.png"><img data-hf-id="hf-lyeb" src="assets/images/canon-a1-loading/canon-a1-back-closed.png" alt="" /></div>
+          <div class="cutout state" id="cam-front" data-asset="canon-a1-front.png"><img src="assets/images/canon-a1-loading/canon-a1-front.png" alt="" /></div>
+        </div>
+        <div data-hf-id="hf-3r4z" id="pull" data-layout-allow-overflow data-layout-allow-occlusion><div id="lay" data-layout-allow-overflow><div data-hf-id="hf-odh6" id="strip" class="strip" data-layout-allow-overflow></div></div></div>
+        <div data-hf-id="hf-q6lb" id="roll-group" data-layout-allow-overflow>
+          <div data-hf-id="hf-x1j6" class="cutout" id="roll" data-asset="portra-160-roll-alone.png"><img data-hf-id="hf-2fe0" src="assets/images/canon-a1-loading/portra-160-roll-alone.png" alt="" /></div>
+          <div data-hf-id="hf-m6r9" id="label"><span data-hf-id="hf-fsuf" class="label-box">35mm film</span></div>
+        </div>
+      </div>
+      <h2 data-hf-id="hf-iqjg" class="headline h2" id="load-head" data-depth="3">Now you're shooting <span data-hf-id="hf-quqa" class="mark">analog</span>.</h2>
 
-      <!-- develop + scan -->
-      <div data-hf-id="hf-ku6v" class="beat b-develop b-scan" id="strip" data-depth="2"></div>
-      <div data-hf-id="hf-74jn" class="cutout beat b-scan" id="rig" data-depth="2" data-asset="dslr-scanning.png"><img data-hf-id="hf-gwg4" src="assets/images/film-scanning/dslr-scanning.png" alt="" /></div>
-
-      <!-- turn -->
-      <h2 data-hf-id="hf-sfnh" class="headline beat b-turn" id="turn-head" data-depth="3">We go <span data-hf-id="hf-iqxu" class="mark">fully</span> analog.</h2>
+      <!-- scan -->
+      <div id="stand-group" data-depth="2" data-layout-allow-overflow>
+        <div data-hf-id="hf-dmyh" class="cutout" id="stand" data-asset="dslr-scanning.png"><img data-hf-id="hf-gwg4" src="assets/images/film-scanning/dslr-scanning.png" alt="" /></div>
+        <div id="bed-lay" data-layout-allow-overflow data-layout-allow-occlusion></div>
+      </div>
+      <div data-hf-id="hf-3fwc" id="screen" data-depth="2">
+        <div data-hf-id="hf-g0x4" class="bezel">
+          <div data-hf-id="hf-m6y2" class="display">
+            <svg data-hf-id="hf-o8dz" id="curves" viewBox="0 0 100 100">
+              <path data-hf-id="hf-8slz" class="grid" d="M25,0 V100 M50,0 V100 M75,0 V100 M0,25 H100 M0,50 H100 M0,75 H100" />
+              <path data-hf-id="hf-5swb" class="r" d="M0,100 C33,67 67,33 100,0" />
+              <path data-hf-id="hf-sx9m" class="g" d="M0,100 C33,67 67,33 100,0" />
+              <path data-hf-id="hf-ok6z" class="b" d="M0,100 C33,67 67,33 100,0" />
+            </svg>
+          </div>
+        </div>
+        <div data-hf-id="hf-iw3d" class="neck"></div>
+        <div data-hf-id="hf-mlgk" class="foot"></div>
+      </div>
+      <h2 data-hf-id="hf-ndth" class="headline" id="title" data-depth="3">
+        <div data-hf-id="hf-30vz" class="copy" id="title-top"><span data-hf-id="hf-ztdl" class="w1"><span data-hf-id="hf-f1ab" class="w-half">Half</span><span data-hf-id="hf-8d7i" class="w-fully mark">Fully</span></span> analog</div>
+        <div data-hf-id="hf-dxbf" class="copy" id="title-bottom"><span data-hf-id="hf-bk99" class="w1"><span data-hf-id="hf-ejsz" class="w-half">Half</span><span data-hf-id="hf-cate" class="w-fully mark">Fully</span></span> analog</div>
+      </h2>
+      <div data-hf-id="hf-hmg5" id="flash"></div>
 
       <!-- enlarge -->
-      <div data-hf-id="hf-lsl3" class="circle yellow beat b-enlarge" id="enl-circle" data-depth="1"></div>
-      <div data-hf-id="hf-tzdo" class="cutout beat b-enlarge" id="enlarger" data-depth="2" data-asset="Durst_F60_Enlarger-a-RJP.png"><img data-hf-id="hf-e392" src="assets/images/enlarger/Durst_F60_Enlarger-a-RJP.png" alt="" /></div>
-      <svg data-hf-id="hf-dzp3" class="beat b-enlarge" id="easel" data-depth="2"><polygon data-hf-id="hf-9fzd" /></svg>
-      <span data-hf-id="hf-udte" class="label-box beat b-enlarge" id="lab-clunky" data-depth="3">Clunky</span>
-      <span data-hf-id="hf-hv0a" class="label-box beat b-enlarge" id="lab-expensive" data-depth="3">Expensive</span>
-      <span data-hf-id="hf-vjea" class="label-box beat b-enlarge" id="lab-rare" data-depth="3">Rare</span>
-
-      <!-- print -->
-      <div data-hf-id="hf-5q42" class="print-paper beat b-print" id="print" data-depth="2"></div>
-      <svg data-hf-id="hf-6o47" width="0" height="0" style="position: absolute">
-        <!-- Develop: reflectance comes up as R^k, k 0 -> 1, so density builds
-             from the paper white the way a print comes up in the tray. -->
-        <filter data-hf-id="hf-g5ds" id="develop" color-interpolation-filters="linearRGB">
-          <feComponentTransfer data-hf-id="hf-u8mo">
-            <feFuncR data-hf-id="hf-n1h8" type="gamma" amplitude="1" exponent="0" offset="0" />
-            <feFuncG data-hf-id="hf-m3gj" type="gamma" amplitude="1" exponent="0" offset="0" />
-            <feFuncB data-hf-id="hf-vpe4" type="gamma" amplitude="1" exponent="0" offset="0" />
-          </feComponentTransfer>
-        </filter>
-      </svg>
-
+      <div class="cutout" id="enlarger" data-depth="2" data-asset="Durst_F60_Enlarger-a-RJP.png"><img src="assets/images/enlarger/Durst_F60_Enlarger-a-RJP.png" alt="" /></div>
+      <svg id="beam" data-depth="2"><polygon /></svg>
+      <span class="label-box" id="lab-clunky" data-depth="3">Clunky</span>
+      <span class="label-box" id="lab-expensive" data-depth="3">Expensive</span>
+      <span class="label-box" id="lab-rare" data-depth="3">Rare</span>
+      <div class="film-card" id="neg-in" data-depth="2"></div>
+      <!-- print: the sheet goes from the baseboard to the tray, then on as the print -->
+      <div id="tray" data-depth="2"></div>
+      <div class="print-paper" id="sheet" data-depth="2"></div>
+      <div id="proj" data-depth="2"></div>
       <!-- character -->
-      <div data-hf-id="hf-jcqk" class="film-base beat b-character" id="char-neg" data-depth="2"></div>
-      <div data-hf-id="hf-8wy3" class="print-paper beat b-character" id="char-print" data-depth="2"></div>
-      <p data-hf-id="hf-iuov" class="small beat b-character char-name" id="char-neg-name" data-depth="3"></p>
-      <p data-hf-id="hf-euhq" class="small beat b-character char-name" id="char-print-name" data-depth="3"></p>
-      <h2 data-hf-id="hf-6y83" class="headline h2 beat b-character" id="char-head" data-depth="3">It has its own <span data-hf-id="hf-vw8h" class="mark">character</span>.</h2>
-
+      <div class="film-card" id="char-neg" data-depth="2"></div>
+      <p class="small name" id="neg-name" data-depth="3"></p>
+      <p class="small name" id="print-name" data-depth="3"></p>
+      <h2 class="headline h2" id="char-head" data-depth="3">It has its own <span class="mark">character</span>.</h2>
       <!-- close -->
-      <img data-hf-id="hf-2psv" class="beat b-close" id="logo" data-depth="2" src="assets/images/nobl-film-logo/logo-mark.png" alt="Nobl Film" />
-      <span data-hf-id="hf-juez" class="tracked beat b-close" id="product" data-depth="3"></span>
-      <div data-hf-id="hf-d1o2" class="b-close" id="prints" data-depth="2"></div>
-      <div data-hf-id="hf-sojs" class="beat b-close" id="stripe" data-depth="3"><i data-hf-id="hf-cno1" class="red"></i><i data-hf-id="hf-mdf0" class="yellow"></i><i data-hf-id="hf-37rx" class="green"></i><i data-hf-id="hf-hq0w" class="blue"></i></div>
+      <img id="logo" data-depth="2" src="assets/images/nobl-film-logo/logo-mark.png" alt="Nobl Film" />
+      <span class="tracked" id="product" data-depth="3"></span>
+      <div id="stripe" data-depth="3"><i class="r"></i><i class="y"></i><i class="g"></i><i class="b"></i></div>
     </div>
 
     <script type="module">
@@ -184,168 +173,591 @@
       import paper from "./assets/textures/paper-black-12/manifest.json" with { type: "json" };
       import { paperBoil } from "./components/paper-boil.js";
       import { mount as place } from "./components/place/index.js";
-      import { mount as paperSlide } from "./components/paper-slide/index.js";
+      import { mount as layFlat, travel as layTravel, pointOn, flat } from "./components/lay-flat/index.js";
+      import { mount as stateSwap, twos } from "./components/state-swap/index.js";
+      import { mount as arriveAs, pose, featurePose } from "./components/arrive-as/index.js";
+      import { mount as filmStrip, developIn, card as makeCard, cardHeight } from "./components/film-strip/index.js";
+      import { mount as develop } from "./components/develop/index.js";
+      import { fitCutout, regions, boxAt } from "./components/compose/index.js";
 
       const $ = (id) => document.getElementById(id);
       const root = $("root");
-      if (Number(root.dataset.duration) !== cues.end) throw new Error(`analog-process: data-duration must be the VO's length, ${cues.end}`);
-
-      // ---------- Data into the page ----------
-      const shotDir = "assets/images/prints/girl-and-flowers/";
-      const [hero] = shots.prints; // the storefront's default paper
-      const photo = (host, file) => {
-        const im = document.createElement("img");
-        im.className = "photo";
-        im.alt = "";
-        im.src = shotDir + file;
-        $(host).append(im);
-        return im;
-      };
-      photo("print", hero.file);
-      photo("char-print", hero.file);
-      photo("char-neg", shots.negative.file);
-      $("char-neg-name").textContent = shots.negative.name;
-      $("char-print-name").textContent = hero.name;
-      // "Nobl Film v5.0": the name is tracked uppercase, the version stays v5.0.
-      const version = shots.product.split(" ").pop();
-      $("product").innerHTML = `${shots.product.slice(0, -version.length)}<span class="version"></span>`;
-      $("product").querySelector(".version").textContent = version;
-      // Film base between the frames: unexposed film on the lamp, as nobl-film computed it.
-      const base = `rgb(${shots.negative.base.map((v) => Math.round(v * 255)).join(", ")})`;
-      $("char-neg").style.background = base;
-      const cards = shots.prints.map((p) => {
-        const card = document.createElement("div");
-        card.innerHTML = `<div class="print-paper"></div><p class="small"></p>`;
-        card.querySelector(".print-paper").append(Object.assign(document.createElement("img"), { className: "photo", alt: "", src: shotDir + p.file }));
-        card.querySelector("p").textContent = p.name;
-        $("prints").append(card);
-        return card;
-      });
-
-      await document.fonts.ready;
-      await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
-
-      // ---------- Ground and cutouts ----------
-      paperBoil($("paper"), { manifest: paper });
+      const W = Number(root.dataset.width);
+      const H = Number(root.dataset.height);
+      const FPS = Number(root.dataset.fps);
       const css = getComputedStyle(root);
       const tok = (name) => css.getPropertyValue(name).trim();
       const secs = (name) => parseFloat(tok(name));
-      // Cutouts keep their photographed colours: no screen print (collage SYSTEM.md, Cutouts).
-
-      const c = collage.setup({ anchors });
-      const frames = c.negativeStrip("strip", { frames: 3, src: shotDir + shots.negative.file, every: 1, screen: false, vertical: true });
-      $("strip").style.background = base;
-      const kept = frames[1];
-      const positive = document.createElement("img");
-      positive.src = shotDir + shots.photo;
-      positive.style.cssText = "position:absolute;inset:0;opacity:0";
-      kept.insertBefore(positive, kept.querySelector("span"));
-
-      // ---------- Accents, built at rest before anything is placed ----------
-      const arrow = c.arrow({ from: "film-label", to: c.feature("camera", "film-roll") });
-      const keeper = c.keeper({ around: kept });
-      const leaders = [
-        c.leader({ from: "lab-clunky", to: c.feature("enlarger", "head") }),
-        c.leader({ from: "lab-expensive", to: c.feature("enlarger", "lens") }),
-        c.leader({ from: "lab-rare", to: c.feature("enlarger", "column") }),
-      ];
-      const lens = c.feature("enlarger", "lens");
-      const burst = c.sunburst({ at: lens });
-      const sheet = ["paper-tl", "paper-tr", "paper-br", "paper-bl"].map((n) => c.feature("enlarger", n));
-      $("easel").setAttribute("viewBox", `0 0 ${c.W} ${c.H}`);
-      $("easel").querySelector("polygon").setAttribute("points", sheet.map((p) => p.join(",")).join(" "));
-      const accents = [arrow, keeper, ...leaders, burst];
-      gsap.set(accents, { opacity: 0 });
 
       // ---------- Time: everything from the VO's words ----------
-      const FPS = Number(root.dataset.fps);
       const word = (i) => transcript.words[i].start;
       const beat = Object.fromEntries(cues.beats.map((b) => [b.id, b]));
       const T = (id) => word(beat[id].word);
       const stress = (id) => word(beat[id].stress);
-      const mark = (id, name) => word(cues.marks[id][name]);
-      const twos = (t) => (Math.round((t * FPS) / 2) * 2) / FPS;
-      const ends = Object.fromEntries(cues.beats.map((b, i) => [b.id, cues.beats[i + 1] ? T(cues.beats[i + 1].id) : cues.end]));
-      const placeFrames = Number(tok("--place-frames"));
+      const mark = (id, name) => {
+        const i = cues.marks[id]?.[name];
+        if (i === undefined) throw new Error(`analog-process: no mark ${id}.${name} in cues.json`);
+        return word(i);
+      };
+      // The scene is the VO's length; the last frame holds.
+      const END = cues.end;
+      if (Number(root.dataset.duration) !== END) throw new Error(`analog-process: data-duration must be the VO's length, ${END}`);
+      if (Number($("vo").dataset.duration) !== cues.end) throw new Error(`analog-process: the VO clip must be the VO's length, ${cues.end}`);
 
+      // ---------- Layout choices (the rest is measured) ----------
+      const SAFE = 0.05;        // action-safe margin, fraction of each side
+      const STAND_H = 74;       // the copy stand's visible height when it is the hero, cqmin
+      const CUT = Number(tok("--peel-cut")); // the title's cut, as a fraction of the cap height above the baseline
+      const BURST_GAP = 1.5;    // cqmin between the lens rim and the rays
+      const ENL_H = 88;         // the enlarger's visible height, cqmin
+      const ENL_X = 0.56;       // ...its centre across the frame, clear of the title
+      const PRINT = 40;         // a print's width in the tray and beside its negative, cqmin
+      const PAD = 0.06;         // a print's white border (and a negative's base), fraction of its width
+      const SHEET_V = 0.55;     // the sheet's depth on the baseboard, fraction of the board's depth
+      const SLIDE = 0.9;        // the sheet slides in from this far in front, same units
+      const NEG_IN = 22;        // the negative on its way into the carrier, cqmin wide
+
+      // ---------- Data into the page ----------
+      const shotDir = "assets/images/prints/girl-and-flowers/";
+      // Unexposed film base, as nobl-film computed it for this stock: data, not a token.
+      const base = `rgb(${shots.negative.base.map((v) => Math.round(v * 255)).join(", ")})`;
+      // The screen shows the capture upright: the negative, then the positive.
+      for (const [id, file] of [["scr-neg", shots.negative.file], ["scr-pos", shots.photo]]) {
+        $("curves").before(Object.assign(document.createElement("img"), { id, alt: "", src: shotDir + file }));
+      }
+
+      // The front view lands where the back view's body is: the two shots'
+      // bodies are the same size, so their boxes are aligned on top centre.
+      const back = anchors["canon-a1-back-closed.png"].bbox;
+      const front = anchors["canon-a1-front.png"].bbox;
+      const fdx = (back[0] + back[2]) / 2 - (front[0] + front[2]) / 2;
+      const fdy = back[1] - front[1];
+      $("cam-front").style.inset = `${fdy * 100}% ${-fdx * 100}% ${-fdy * 100}% ${fdx * 100}%`;
+
+      // The roll's resting pose beside the camera, from where it lies in
+      // canon-a1-back-closed-film.png; the same pose it comes back out to.
+      const A1 = 3840 / 2560;
+      const rollImg = $("roll").querySelector("img");
+      await rollImg.decode();
+      const rollAspect = rollImg.naturalWidth / rollImg.naturalHeight;
+      const beside = anchors["canon-a1-back-closed-film.png"];
+      const inside = anchors["canon-a1-back-open-loaded.png"];
+      const rg = $("roll-group").style;
+      rg.width = `${beside["roll-width"] * 100}%`;
+      rg.height = `${(beside["roll-width"] * A1 / rollAspect) * 100}%`;
+      rg.left = `${(beside.roll[0] - beside["roll-width"] / 2) * 100}%`;
+      rg.top = `${(beside.roll[1] - (beside["roll-width"] * A1 / rollAspect) / 2) * 100}%`;
+      // The label sits tight under the roll, centred, touching its lowest point.
+      const rollBase = anchors["portra-160-roll-alone.png"].base;
+      Object.assign($("label").style, { left: `${rollBase[0] * 100}%`, top: `${rollBase[1] * 100}%` });
+
+      // The copy stand: its visible part STAND_H tall, centred on the frame.
+      const sa = anchors["dslr-scanning.png"];
+      const unitPx = Math.min(W, H) / 100;
+      const standFit = fitCutout($("stand-group"), { aspect: 3024 / 4032, bbox: sa.bbox, height: STAND_H * unitPx, at: regions(W, H).centre });
+
+      // The enlarger: its visible part ENL_H tall, centred at ENL_X across.
+      const ea = anchors["Durst_F60_Enlarger-a-RJP.png"];
+      const enlFit = fitCutout($("enlarger"), { aspect: 1086 / 1530, bbox: ea.bbox, height: ENL_H * unitPx, at: [ENL_X * W, H / 2] });
+      const enlW = enlFit.w, enlLeft = enlFit.left;
+
+      // Prints and negatives: the photo on white paper or on film base, with a
+      // border of PAD of the card's width (components/film-strip).
+      const [heroPaper] = shots.prints; // the storefront's default paper
+      const card = (el, file, w) =>
+        makeCard(el, { src: shotDir + file, width: w, pad: PAD, ground: el.classList.contains("film-card") ? base : undefined });
+      const tall = (w) => cardHeight(w, PAD);
+      const S = PRINT * unitPx, SH = tall(S);
+      card($("sheet"), heroPaper.file, S);
+      card($("char-neg"), shots.negative.file, S);
+      card($("neg-in"), shots.negative.file, NEG_IN * unitPx);
+      $("proj").append(Object.assign(document.createElement("img"), { alt: "", src: shotDir + shots.negative.file }));
+      $("neg-name").textContent = shots.negative.name;
+      $("print-name").textContent = heroPaper.name;
+      // "Nobl Film v5.0": the name is tracked uppercase, the version stays v5.0.
+      const version = shots.product.split(" ").pop();
+      $("product").textContent = shots.product.slice(0, -version.length);
+      $("product").append(Object.assign(document.createElement("span"), { className: "version", textContent: version }));
+      // Seven prints of the same negative, one per Nobl Film paper, in a row
+      // under the mark: the hero print becomes the first, the rest come out
+      // of it one by one.
+      const gap7 = 2.4 * unitPx;
+      const slotW = ((1 - 2 * SAFE) * W - 6 * gap7) / 7;
+      const slotTop = 0.07 * H + 33 * unitPx;
+      const slotX = (k) => SAFE * W + k * (slotW + gap7);
+      const copies = shots.prints.map((p, k) => {
+        if (k === 0) return null;
+        const el = card(Object.assign(document.createElement("div"), { className: "print-paper" }), p.file, slotW);
+        el.dataset.depth = "2";
+        Object.assign(el.style, { position: "absolute", left: `${slotX(k)}px`, top: `${slotTop}px` });
+        return el;
+      });
+      // Under the hero print, each under the one before: it slides out from under it.
+      copies.slice(1).reverse().forEach((el) => $("sheet").before(el));
+      const names = shots.prints.map((p, k) => {
+        const el = Object.assign(document.createElement("p"), { className: "small name", textContent: p.name });
+        el.dataset.depth = "3";
+        Object.assign(el.style, { left: `${slotX(k)}px`, top: `${slotTop + tall(slotW) + 1.4 * unitPx}px`, width: `${slotW}px` });
+        root.append(el);
+        return el;
+      });
+
+      // The strip: blank film base with frame lines and sprockets; each frame
+      // holds the negative (portrait, so it lies sideways on the strip), not
+      // yet visible. The hero frame is the middle one.
+      const strip = $("strip");
+      await document.fonts.ready;
+      await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+      const c = collage.setup({ anchors });
+      const { frames, images: negs } = filmStrip(c, strip, { frames: 5, start: 12, base, src: shotDir + shots.negative.file });
+      // the strip comes out from behind the roll's curled leader
+      frames.forEach((f) => f.querySelector("span").setAttribute("data-layout-allow-occlusion", ""));
+      const hero = frames[2];
+      await Promise.all(negs.map((im) => im.decode().catch(() => {})));
+      // Its developed twin, which lies on the copy stand's bed.
+      const bedStrip = strip.cloneNode(true);
+      bedStrip.id = "bed-strip";
+      // at the bed's size its edge numbers are film texture, not reading text
+      bedStrip.querySelectorAll("span").forEach((s) => s.setAttribute("data-layout-ignore", ""));
+      $("bed-lay").append(bedStrip);
+
+      // #pull starts at the cassette's lip and runs right, centred on the roll.
+      const lip = anchors["portra-160-roll-alone.png"].lip[0];
+      const pull = $("pull").style;
+      const rollBox = c.box("roll");
+      const a1 = c.box("a1");
+      const sb = c.box("strip");
+      const sw = strip.offsetWidth, sh = strip.offsetHeight;
+      pull.left = `${((rollBox.x + rollBox.w * lip) - a1.x) / a1.w * 100}%`;
+      pull.top = `${((rollBox.y + rollBox.h / 2 - sb.h / 2) - a1.y) / a1.h * 100}%`;
+      pull.width = `${sb.w}px`;
+      pull.height = `${sb.h}px`;
+      for (const id of ["lay", "bed-lay"]) Object.assign($(id).style, { width: `${sw}px`, height: `${sh}px` });
+
+      // The strip on the bed: its full height across the lit window, the hero
+      // frame centred in it, the rest of the strip running on along the same
+      // plane. The window's true length is bed-aspect times its width.
+      const win = sa["bed-quad"].map(([fx, fy]) => c.at("stand", fx, fy));
+      const stripBox = c.box("strip");
+      const heroBox = c.box(hero);
+      const xc = heroBox.x + heroBox.w / 2 - stripBox.x;
+      const along = sa["bed-aspect"] * sh;
+      const u0 = 0.5 - xc / along, u1 = 0.5 + (sw - xc) / along;
+      const bedQuad = [pointOn(win, u0, 0), pointOn(win, u1, 0), pointOn(win, u1, 1), pointOn(win, u0, 1)];
+      const rel = (q, b) => q.map(([x, y]) => [x - b.x, y - b.y]);
+      layFlat($("bed-lay"), { w: sw, h: sh, quad: rel(bedQuad, c.box("stand-group")) });
+      const flyTo = rel(bedQuad, c.box("lay"));
+
+      // ---------- The title: measured from the font ----------
+      // Cut through the letters CUT of the cap height above the baseline, so
+      // the half that stays still reads. The clip reaches past the box for
+      // descenders and side bearings.
+      const title = $("title");
+      const tcss = getComputedStyle(title);
+      const fs = parseFloat(tcss.fontSize);
+      const ctx = document.createElement("canvas").getContext("2d");
+      ctx.font = `${tcss.fontWeight} ${fs}px ${tcss.fontFamily}`;
+      const fm = ctx.measureText("H");
+      const lineH = title.offsetHeight;
+      const baseline = (lineH - (fm.fontBoundingBoxAscent + fm.fontBoundingBoxDescent)) / 2 + fm.fontBoundingBoxAscent;
+      const cutY = baseline - CUT * fm.actualBoundingBoxAscent;
+      const over = 0.4 * fs;
+      // Clipped only while it is in two pieces: whole, it is one copy, so no
+      // seam shows where the halves meet.
+      const topClip = `inset(${-over}px ${-over}px ${lineH - cutY}px ${-over}px)`;
+      $("title-bottom").style.clipPath = `inset(${cutY}px ${-over}px ${-over}px ${-over}px)`;
+      // Three poses, one size. "Half analog" is what shows until the turn
+      // ("Half" is right-aligned in the slot "Fully" fills).
+      const tb = c.box("title");
+      const halfX = c.box(document.querySelector("#title-top .w-half")).x - tb.x;
+      const visW = tb.w - halfX;
+      // 1. on "half": centred above the strip
+      const pose1 = { x: (W - visW) / 2 - halfX, y: (SAFE * H + stripBox.y) / 2 - lineH / 2 };
+      // 2. from "so": top left, making room for the copy stand
+      const pose2 = { x: SAFE * W - halfX, y: SAFE * H };
+      // 3. on "but": "Fully analog" centred on the frame
+      const pose3 = { x: (W - tb.w) / 2, y: (H - lineH) / 2 };
+      Object.assign(title.style, { left: `${pose1.x}px`, top: `${pose1.y}px` });
+      const toPose2 = { x: pose2.x - pose1.x, y: pose2.y - pose1.y };
+      const toPose3 = { x: pose3.x - pose1.x, y: pose3.y - pose1.y };
+      // 4. from "So we go to the darkroom": "Fully analog" top left
+      const toPose4 = { x: SAFE * W - pose1.x, y: SAFE * H - pose1.y };
+
+      // ---------- Where the copy stand and the screen go on "and" ----------
+      // The left half: the stand under the title, centred on its half. The
+      // right half: the screen, larger, centred on its half at the same height.
+      const top2 = pose2.y + cutY + 3 * unitPx;
+      const bottom2 = (1 - SAFE) * H;
+      const standScale = Math.min(1, (bottom2 - top2) / (STAND_H * unitPx));
+      const halves = regions(W, H, { top: top2, bottom: bottom2 });
+      const standTo = { x: halves.left[0] - standFit.centre[0], y: halves.left[1] - standFit.centre[1], scale: standScale };
+      const scr0 = c.box("screen");
+      const scrAt = boxAt(halves.right, scr0.w, scr0.h);
+      Object.assign($("screen").style, { left: `${scrAt.left}px`, top: `${scrAt.top}px` });
+
+      // ---------- Ground, accents and measurements at rest ----------
+      paperBoil($("paper"), { manifest: paper });
+      const keeper = c.keeper({ around: hero });
+      const titleBox = c.box("title");
+      const screenBox = c.box("screen");
+      // Light from the front view's lens, starting just outside its rim.
+      const lensAt = c.feature("cam-front", "lens");
+      const lensR = (anchors["canon-a1-front.png"]["lens-radius"] * a1.w) / c.unit;
+      const inner = lensR + BURST_GAP;
+      const burst = c.sunburst({ at: lensAt, inner, outer: [inner + 13, inner + 19], depth: 3 });
+      // The roll's pose in the cassette, relative to its pose beside the camera.
+      const into = pose(
+        featurePose(a1, beside.roll, beside["roll-width"], beside["roll-rotation"]),
+        featurePose(a1, inside.cassette, inside["cassette-width"], inside["cassette-rotation"]),
+      );
+
+      // ---------- The darkroom, measured ----------
+      // The baseboard's top surface, and the sheet on it: centred on the
+      // board (which is right under the lens), SHEET_V of its depth, with the
+      // print's proportions in the board's true width/depth.
+      const board = ea["board-quad"].map(([fx, fy]) => c.at("enlarger", fx, fy));
+      const sv = SHEET_V, su = (sv * (S / SH)) / ea["board-aspect"];
+      const onBoard = (u0, v0, u1, v1, dv = 0) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => pointOn(board, u, v + dv));
+      const sheetQ = onBoard(0.5 - su / 2, 0.5 - sv / 2, 0.5 + su / 2, 0.5 + sv / 2);
+      const sheetQin = onBoard(0.5 - su / 2, 0.5 - sv / 2, 0.5 + su / 2, 0.5 + sv / 2, SLIDE);
+      // the projected negative falls on the sheet's image area, inside its border
+      const pu = PAD * su, pv = PAD * su * ea["board-aspect"];
+      const projQ = onBoard(0.5 - su / 2 + pu, 0.5 - sv / 2 + pv, 0.5 + su / 2 - pu, 0.5 + sv / 2 - pv);
+      // the beam: from the lens's rim to the projected image (their convex hull)
+      const beamPts = [...ea.beam.map(([fx, fy]) => c.at("enlarger", fx, fy)), ...projQ];
+      const hull = (pts) => {
+        const q = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+        const half = (list) => list.reduce((h, p) => { while (h.length > 1 && cross(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); return h; }, []);
+        const lower = half(q), upper = half(q.reverse());
+        return [...lower.slice(0, -1), ...upper.slice(0, -1)];
+      };
+      $("beam").setAttribute("viewBox", `0 0 ${W} ${H}`);
+      $("beam").querySelector("polygon").setAttribute("points", hull(beamPts).map((p) => p.join(",")).join(" "));
+      // the projection, laid on the board where the sheet will be
+      const projBox = c.box("proj");
+      Object.assign($("proj").style, { width: `${S}px`, height: `${SH}px` });
+      layFlat($("proj"), { w: S, h: SH, quad: rel(projQ, projBox) });
+
+      // The sheet's poses, as quads in its own frame: its box is the print
+      // lying flat, centred, in the tray.
+      // a little below centre, so the tray clears the title at the top left
+      const printTop = (H - SH) / 2 + 2 * unitPx;
+      Object.assign($("sheet").style, { left: `${(W - S) / 2}px`, top: `${printTop}px` });
+      const sheetBox = { x: (W - S) / 2, y: printTop };
+      const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+      const inTray = flat(S, SH);
+      layFlat($("sheet"), { w: S, h: SH, quad: rel(sheetQin, sheetBox) });
+      const TRAY_M = 4 * unitPx;
+      Object.assign($("tray").style, { left: `${sheetBox.x - TRAY_M}px`, top: `${printTop - TRAY_M}px`, width: `${S + 2 * TRAY_M}px`, height: `${SH + 2 * TRAY_M}px` });
+      // character: the negative and the print side by side at the right, equal
+      // size, at the tray's height; their names under them; the line at the left
+      const G = 6 * unitPx;
+      const printX = (1 - SAFE) * W - S, negX = printX - G - S;
+      const charQ = rel(rect(printX, printTop, S, SH), sheetBox);
+      const nameTop = printTop + SH + 1.4 * unitPx;
+      Object.assign($("char-neg").style, { left: `${negX}px`, top: `${printTop}px` });
+      Object.assign($("neg-name").style, { left: `${negX}px`, top: `${nameTop}px`, width: `${S}px` });
+      Object.assign($("print-name").style, { left: `${sheetBox.x}px`, top: `${nameTop}px`, width: `${S}px` });
+      const head = $("char-head");
+      head.style.width = `${negX - G - SAFE * W}px`;
+      head.style.top = `${(H - head.offsetHeight) / 2}px`;
+      // close: the hero print shrinks into the first slot
+      const slotQ0 = rel(rect(slotX(0), slotTop, slotW, tall(slotW)), sheetBox);
+
+      // The negative's way in: from off the left edge, at mid-height, into
+      // the head's carrier slot.
+      const carrier = c.at("enlarger", ...ea.carrier);
+      const nw = NEG_IN * unitPx, nh = tall(nw);
+      Object.assign($("neg-in").style, { left: `${carrier[0] - nw / 2}px`, top: `${carrier[1] - nh / 2}px` });
+      const negFrom = { x: -(carrier[0] + nw), y: H / 2 - carrier[1], scale: 1, rotation: -8 };
+
+      // "Clunky", "Expensive", "Rare": right of the enlarger, level with
+      // what each names, with a leader to it.
+      const enlRight = enlLeft + ea.bbox[2] * enlW;
+      const said = { clunky: "head", expensive: "lens", rare: "column" };
+      const leaders = Object.entries(said).map(([name, feature]) => {
+        const at = c.feature("enlarger", feature);
+        const lab = $(`lab-${name}`);
+        Object.assign(lab.style, { left: `${enlRight + 6 * unitPx}px`, top: `${at[1] - lab.offsetHeight / 2}px` });
+        return c.leader({ from: lab.id, to: at });
+      });
+
+      // ---------- Timeline ----------
+      const move = { ease: tok("--ease-move") };
+      const dMove = secs("--dur-move");
+      const placeFrames = Number(tok("--place-frames"));
+      const frame = 1 / FPS;
       const tl = gsap.timeline({ paused: true });
       const show = (t, at) => tl.set(t, { opacity: 1 }, at);
       const hide = (t, at) => tl.set(t, { opacity: 0 }, at);
-      // The stressed word's highlight is laid down like the element placements.
-      const highlight = (el, at) => tl.fromTo(el, { "--hl": 0 }, { "--hl": 1, duration: placeFrames / FPS, ease: `steps(${placeFrames})` }, at);
-      // A beat's elements leave together on its cut.
-      const cut = (id, at = ends[id]) => hide(`.b-${id}`, at);
+      const travel = (t, from, to, at, dur) => tl.fromTo(t, from, { ...to, duration: dur, ...move, immediateRender: false }, at);
+      const highlight = (el, at) => tl.fromTo(el, { "--hl": 0 }, { "--hl": 1, duration: placeFrames / FPS, ease: `steps(${placeFrames})`, immediateRender: false }, at);
+      // Camera states swap with visibility only, on twos (components/state-swap).
+      const cam = stateSwap(Object.fromEntries(["open", "loaded", "semi", "closed", "front"].map((s) => [s, `#cam-${s}`])), { card: "#cam" }, tl);
+      const state = cam.at, swaps = cam.sequence, flip = cam.flip;
+      const screen = stateSwap({ neg: "#scr-neg", pos: "#scr-pos" }, {}, tl);
+      // Event log for review: each event's time next to its word's start.
+      // Checked by scripts/events.mjs; `deliberate` says why one sits off its word.
+      const events = [];
+      const log = (event, i, t, deliberate) => events.push({ event, word: i, text: transcript.words[i].w, wordStart: word(i), t: +t.toFixed(4), ...(deliberate && { deliberate }) });
+      const M = (id, name) => cues.marks[id][name];
 
-      // load: the roll, then the camera on its circle; the label names the
-      // roll inside the camera; the headline's highlight lands on "analog".
-      show("#load-circle", T("load"));
-      place("#roll", { from: { y: "-4cqh", rotation: -6 } }, tl, mark("load", "roll"));
-      place("#camera", { from: { y: "5cqh", rotation: 3 } }, tl, mark("load", "camera"));
-      place("#film-label", {}, tl, mark("load", "label"));
-      show(arrow, mark("load", "label") + (placeFrames + 1) / FPS);
-      place("#load-head", {}, tl, mark("load", "headline"));
+      // Rest states before the timeline (a set at 0 inside it doesn't render on frame 0).
+      gsap.set([...negs, keeper, burst, "#bed-lay", "#scr-pos", "#screen", "#title-bottom .w-fully", "#title-top .w-fully"], { opacity: 0 });
+      gsap.set("#strip", { x: "-100%" });
+      gsap.set("#title-bottom", { opacity: 0 });
+      gsap.set("#pull", { opacity: 0 }); // its strip's shadow would show at the lip
+      gsap.set("#cam-open", { opacity: 1 });
+      gsap.set("#cam", { transformOrigin: `${((back[0] + back[2]) / 2) * 100}% 50%` });
+      gsap.set("#stand-group", { transformOrigin: standFit.origin });
+      gsap.set(burst, { svgOrigin: `${lensAt[0]} ${lensAt[1]}` });
+      gsap.set(["#enlarger", "#beam", "#lab-clunky", "#lab-expensive", "#lab-rare", ...leaders, "#neg-in", "#tray", "#sheet", "#proj",
+        "#char-neg", "#neg-name", "#print-name", "#char-head", "#logo", "#product", "#stripe", ...copies.slice(1), ...names], { opacity: 0 });
+
+      // 1. load: the empty camera put down on its circle; the roll and its label are
+      // put down beside it as one object, travel into the cassette chamber
+      // together, and on arrival the camera is the loaded camera. The door
+      // closes in two swaps; the camera turns round to face us, the headline
+      // is put down, and light bursts from the lens on "shooting".
+      // The yellow field is on the paper from the first frame; the camera is put down on it.
+      place("#cam", { from: { y: "4cqh", rotation: 2 } }, tl, T("load"));
+      log("camera put down on the circle", beat.load.word, T("load"));
+      place("#roll-group", { from: { y: "-4cqh", rotation: -6 } }, tl, mark("load", "roll"));
+      log("roll + label put down", M("load", "roll"), mark("load", "roll"));
+      const arrive = twos(mark("load", "camera"));
+      log("roll starts into the camera", M("load", "into"), mark("load", "into"));
+      log("roll arrives; camera is loaded (on twos)", M("load", "camera"), arrive);
+      arriveAs("#roll", { to: into, ...move }, tl, mark("load", "into"), arrive);
+      travel("#label", { x: 0, y: 0 }, { x: into.x, y: into.y }, mark("load", "into"), arrive - mark("load", "into"));
+      state("loaded", arrive);
+      hide(["#roll", "#label"], arrive);
+      swaps(["semi", "closed"], mark("load", "close"));
+      log("door closes: semi-open (on twos)", M("load", "close"), twos(mark("load", "close")));
+      flip("front", mark("load", "now"));
+      log("camera flips round to its front (on twos)", M("load", "now"), twos(mark("load", "now")));
+      place("#load-head", {}, tl, mark("load", "now"));
+      log("headline put down", M("load", "now"), mark("load", "now"));
+      place(burst, { from: { scale: 0.7 } }, tl, mark("load", "shooting"));
+      log("light bursts from the lens", M("load", "shooting"), mark("load", "shooting"));
       highlight("#load-head .mark", stress("load"));
-      cut("load");
-      hide(arrow, ends.load);
+      log("highlight on analog", beat.load.stress, stress("load"));
 
-      // develop: the negative strip; the keeper mark picks the middle frame.
-      place("#strip", { from: { y: "-6cqh", rotation: 2 } }, tl, T("develop"));
+      // 2. develop: the light goes, the camera turns its back to us again and
+      // the door opens; on "done" the roll travels back out to its place
+      // beside the camera and the door closes on the empty camera. The
+      // camera's job is over: it slides away while the film is pulled out of
+      // the roll, blank. The frames come up out of the base colour, left to
+      // right, all up by "finally". The keeper mark picks one.
+      hide(["#load-head", burst], mark("develop", "when"));
+      const turned = flip("closed", mark("develop", "when"));
+      swaps(["semi", "loaded"], turned);
+      log("headline and light leave; camera flips to its back (on twos)", M("develop", "when"), twos(mark("develop", "when")));
+      const out = twos(mark("develop", "done"));
+      const backT = twos(mark("develop", "develop"));
+      state("open", out);
+      tl.set("#roll", { ...into, opacity: 1 }, out);
+      travel("#roll", into, { x: 0, y: 0, rotation: 0, scale: 1 }, out, backT - out);
+      state("closed", backT);
+      log("roll travels out (on twos)", M("develop", "done"), out);
+      log("roll beside the camera; door closed (on twos)", M("develop", "develop"), backT);
+      travel(["#cam", "#load-circle"], { x: 0 }, { x: W }, mark("develop", "develop"), dMove);
+      show("#pull", mark("develop", "develop"));
+      log("camera slides away; strip pulled out", M("develop", "develop"), mark("develop", "develop"));
+      travel("#strip", { x: "-100%" }, { x: "0%" }, mark("develop", "develop"), mark("develop", "pulled") - mark("develop", "develop"));
+      const devFrom = mark("develop", "pulled");
+      const devTo = mark("develop", "finally");
+      developIn(tl, negs, { from: devFrom, to: devTo, ease: tok("--ease-develop") });
+      log("frames start to develop", M("develop", "pulled"), devFrom);
+      log("all frames up", M("develop", "finally"), devTo);
       show(keeper, stress("develop"));
+      log("keeper mark", beat.develop.stress, stress("develop"));
 
-      // scan: the camera rig lands on "digital"; on "invert" the kept frame
-      // swaps from negative to positive, on a frame of twos, no fade.
-      place("#rig", { from: { y: "6cqh", rotation: 3 } }, tl, stress("scan"));
-      show(positive, twos(mark("scan", "invert")));
+      // 3. scan: "Half analog" is put down, large, centred above the strip;
+      // its bottom half peels away and leaves. On "so" the title moves to the
+      // top left, the copy stand is put down in the centre, the roll leaves
+      // and the whole strip travels onto the bed, lying down into the photo's
+      // perspective. A two-frame flash. On "and" the stand moves to the left
+      // half, under the title, and the screen comes in on the right half with
+      // the captured negative; "invert" swaps it to the positive, hard, on
+      // twos; a small, quiet curves panel draws in.
+      place("#title", {}, tl, mark("scan", "half"));
+      log("Half analog put down, centred", M("scan", "half"), mark("scan", "half"));
+      const peel = mark("scan", "peel");
+      log("bottom half peels off", M("scan", "peel"), peel);
+      const gone = { x: -(titleBox.x + titleBox.w + 40), y: titleBox.h * 0.8, rotation: -14 };
+      tl.set("#title-top", { clipPath: topClip }, peel);
+      show("#title-bottom", peel);
+      travel("#title-bottom", { x: 0, y: 0, rotation: 0 }, gone, peel, dMove);
+      // offstage, the peeled half becomes the half of "Fully analog" that will come back
+      tl.set("#title-bottom .w-half", { opacity: 0 }, peel + dMove);
+      tl.set("#title-bottom .w-fully", { opacity: 1 }, peel + dMove);
 
-      // turn: a fresh sheet covers the scan on "But"; highlight on "fully".
-      paperSlide(root, { manifest: paper }, tl, T("turn"));
-      cut("develop", T("turn"));
-      cut("scan");
-      hide(keeper, T("turn"));
-      place("#turn-head", {}, tl, T("turn") + 2 / FPS);
-      highlight("#turn-head .mark", stress("turn"));
-      cut("turn");
+      const so = mark("scan", "so");
+      const digital = mark("scan", "digital");
+      travel("#title", { x: 0, y: 0 }, toPose2, so, dMove);
+      place("#stand-group", { from: { y: "5cqh", rotation: 2 } }, tl, so);
+      log("title to top left; copy stand put down, centred; strip travels to the bed", M("scan", "so"), so);
+      hide(keeper, so);
+      travel("#roll-group", { x: 0 }, { x: -(rollBox.x + rollBox.w + 40) }, so, dMove);
+      // out of the pull's clip, and over the copy stand, for the trip to the bed
+      tl.set("#pull", { overflow: "visible" }, so);
+      tl.set("#a1", { zIndex: 3 }, so);
+      layTravel($("lay"), { w: sw, h: sh, from: flat(sw, sh), to: flyTo, ...move }, tl, so, digital - so);
+      // on the bed it is the stand's own strip from now on: same pixels
+      hide("#lay", digital);
+      show("#bed-lay", digital);
+      log("strip lies on the bed", M("scan", "digital"), digital);
+      const flash = twos(mark("scan", "photo"));
+      show("#flash", flash);
+      hide("#flash", flash + 2 * frame);
+      log("shutter flash, 2 frames (on twos)", M("scan", "photo"), flash);
 
-      // enlarge: the enlarger on its circle; three labels, one per word,
-      // cleared before "shine"; light at the lens; paper on the baseboard.
-      show("#enl-circle", T("enlarge"));
-      place("#enlarger", { from: { y: "5cqh", rotation: -2 } }, tl, T("enlarge"));
+      const scr = mark("scan", "screen");
+      const inv = twos(mark("scan", "invert"));
+      const scrDur = inv - 2 * frame - scr;
+      travel("#stand-group", { x: 0, y: 0, scale: 1 }, standTo, scr, scrDur);
+      show("#screen", scr);
+      travel("#screen", { x: W - screenBox.x }, { x: 0 }, scr, scrDur);
+      screen.at("pos", inv);
+      log("stand moves to the left half; screen slides in on the right", M("scan", "screen"), scr);
+      log("invert: negative to positive (on twos)", M("scan", "invert"), inv);
+      const sw2 = mark("scan", "software");
+      log("curves panel draws in", M("scan", "software"), sw2);
+      place("#curves", { from: { y: "1cqh" } }, tl, sw2);
+      const bent = { r: "M0,100 C38,58 58,22 100,0", g: "M0,100 C28,74 62,30 100,0", b: "M0,100 C20,82 70,40 100,0" };
+      Object.entries(bent).forEach(([ch, d], k) => {
+        tl.fromTo(`#curves .${ch}`, { attr: { d: "M0,100 C33,67 67,33 100,0" } }, { attr: { d }, duration: secs("--dur-enter"), ease: tok("--ease-enter"), immediateRender: false }, sw2 + (placeFrames + k) * frame);
+      });
+
+      // 4. turn: the title travels to the centre of the frame while the copy
+      // stand and the screen leave. The peeled half comes back from where it
+      // went and rejoins on "go", as the bottom of "Fully"; the top half
+      // becomes "Fully" with it. The highlight lands on "fully".
+      const but = mark("turn", "but");
+      const center = mark("turn", "center");
+      const whole = mark("turn", "whole");
+      const fully = mark("turn", "fully");
+      travel("#title", toPose2, toPose3, but, center - but);
+      travel("#stand-group", standTo, { ...standTo, x: standTo.x - W }, but, dMove);
+      travel("#screen", { x: 0 }, { x: W }, but, dMove);
+      hide(["#stand-group", "#screen"], but + dMove);
+      log("title to the centre; stand and screen leave", M("turn", "but"), but);
+      log("title centred", M("turn", "center"), center);
+      travel("#title-bottom", gone, { x: 0, y: 0, rotation: 0 }, but, whole - but);
+      tl.set("#title-top .w-half", { opacity: 0 }, whole);
+      tl.set("#title-top .w-fully", { opacity: 1 }, whole);
+      tl.set("#title-top", { clipPath: "none" }, whole);
+      hide("#title-bottom", whole);
+      log("bottom half rejoins: Fully analog", M("turn", "whole"), whole);
+      highlight("#title .w-fully", fully);
+      log("highlight on Fully", M("turn", "fully"), fully);
+      // 5. enlarge: "Fully analog" goes to the top left on "So"; the enlarger
+      // is put down on "darkroom"; the negative comes back and travels into
+      // its carrier, arriving on "enlarger". One label per word, each with a
+      // leader to what it names, cleared on "and". On "light" the beam and
+      // the projected negative on the baseboard; on "paper" a sheet slides in
+      // under it.
+      const so5 = T("enlarge");
+      travel("#title", toPose3, toPose4, so5, dMove);
+      log("Fully analog to the top left", beat.enlarge.word, so5);
+      place("#enlarger", { from: { y: "5cqh", rotation: -2 } }, tl, mark("enlarge", "darkroom"));
+      log("enlarger put down", M("enlarge", "darkroom"), mark("enlarge", "darkroom"));
+      const negGo = mark("enlarge", "carrier"), negIn = mark("enlarge", "enlarger");
+      show("#neg-in", negGo);
+      // it lands the width of the lens's beam, where the carrier sits
+      const inCarrier = pose({ at: carrier, width: nw }, { at: carrier, width: (ea.beam[1][0] - ea.beam[0][0]) * enlW });
+      arriveAs("#neg-in", { from: negFrom, to: inCarrier, ...move }, tl, negGo, negIn);
+      hide("#neg-in", negIn);
+      log("negative travels into the carrier", M("enlarge", "carrier"), negGo);
+      log("negative in the enlarger", M("enlarge", "enlarger"), negIn);
       ["clunky", "expensive", "rare"].forEach((name, i) => {
         place(`#lab-${name}`, {}, tl, mark("enlarge", name));
         show(leaders[i], mark("enlarge", name) + placeFrames / FPS);
+        log(`label ${name}`, M("enlarge", name), mark("enlarge", name));
       });
       hide(["#lab-clunky", "#lab-expensive", "#lab-rare", ...leaders], mark("enlarge", "clear"));
-      gsap.set(burst, { svgOrigin: `${lens[0]} ${lens[1]}` });
-      place(burst, { from: { scale: 0.6 } }, tl, mark("enlarge", "light"));
-      place("#easel", { from: { y: "-3cqh" } }, tl, mark("enlarge", "paper") - placeFrames / FPS);
-      cut("enlarge");
-      hide(burst, ends.enlarge);
+      log("labels cleared", M("enlarge", "clear"), mark("enlarge", "clear"));
+      place(["#beam", "#proj"], { from: {} }, tl, mark("enlarge", "light"));
+      log("beam and projected negative", M("enlarge", "light"), mark("enlarge", "light"));
+      const paperT = mark("enlarge", "paper"), paperEnd = transcript.words[M("enlarge", "paper")].end;
+      show("#sheet", paperT);
+      layTravel($("sheet"), { w: S, h: SH, from: rel(sheetQin, sheetBox), to: rel(sheetQ, sheetBox), ...move }, tl, paperT, paperEnd - paperT);
+      log("sheet slides in under the beam", M("enlarge", "paper"), paperT);
 
-      // print: the sheet in the tray comes up from paper white, fully up by
-      // "appears"; then the exact pixels (the filter is lifted), and hold.
-      place("#print", {}, tl, T("print"));
-      const develop = secs("--dur-develop");
-      const funcs = document.querySelectorAll("#develop feComponentTransfer > *");
-      tl.fromTo(funcs, { attr: { exponent: 0 } }, { attr: { exponent: 1 }, duration: develop, ease: tok("--ease-develop") }, stress("print") - develop);
-      tl.set("#print .photo", { filter: "none" }, stress("print"));
-      cut("print");
+      // 6. print: the light goes off and the enlarger leaves; the exposed
+      // sheet lifts off the baseboard and travels into the tray, which is put
+      // down on "chemical". The image comes up from paper white, fully up by
+      // "appears"; then the exact pixels (the filter is lifted).
+      const then = T("print"), bath = mark("print", "bath");
+      hide(["#beam", "#proj"], then);
+      travel("#enlarger", { x: 0 }, { x: -W }, then, dMove);
+      hide("#enlarger", then + dMove);
+      layTravel($("sheet"), { w: S, h: SH, from: rel(sheetQ, sheetBox), to: inTray, ...move }, tl, then, bath - then);
+      log("light off; enlarger leaves; sheet lifts off the board", beat.print.word, then);
+      place("#tray", { from: { y: "4cqh" } }, tl, mark("print", "chemical"));
+      log("tray put down", M("print", "chemical"), mark("print", "chemical"));
+      log("sheet in the tray", M("print", "bath"), bath);
+      const dev = mark("print", "develop"), appears = stress("print");
+      develop("#sheet .photo", { from: dev, to: appears, ease: tok("--ease-develop") }, tl);
+      log("print starts to come up", M("print", "develop"), dev);
+      log("print fully up", beat.print.stress, appears);
 
-      // character: the print beside the negative it came from, equal size.
-      show(["#char-print", "#char-print-name"], T("character"));
-      place(["#char-neg", "#char-neg-name"], { from: { y: "-4cqh", rotation: -3 } }, tl, mark("character", "negative"));
+      // 7. character: the title has done its work; the tray leaves and the
+      // print is lifted out. Its paper is named on "paper"; on "negative" the
+      // print moves aside and the negative it came from slides in beside it,
+      // the same size, named. The line is put down; highlight on "character".
+      const but7 = T("character"), negT = mark("character", "negative");
+      hide("#title", but7);
+      travel("#tray", { y: 0 }, { y: H }, but7, dMove);
+      hide("#tray", but7 + dMove);
+      log("title leaves; tray leaves, the print stays", beat.character.word, but7);
+      place("#print-name", {}, tl, mark("character", "paper"));
+      log("paper named", M("character", "paper"), mark("character", "paper"));
+      layTravel($("sheet"), { w: S, h: SH, from: inTray, to: charQ, ...move }, tl, negT, dMove);
+      travel("#print-name", { x: 0 }, { x: printX - sheetBox.x }, negT, dMove);
+      show(["#char-neg", "#neg-name"], negT);
+      travel(["#char-neg", "#neg-name"], { x: -(negX + S + 40) }, { x: 0 }, negT, dMove);
+      log("negative slides in beside the print", M("character", "negative"), negT);
       place("#char-head", {}, tl, mark("character", "headline"));
+      log("line put down", M("character", "headline"), mark("character", "headline"));
       highlight("#char-head .mark", stress("character"));
-      cut("character");
+      log("highlight on character", beat.character.stress, stress("character"));
 
-      // close: the mark on "Nobl Film"; seven prints of the same negative,
-      // one at a time, the last on "papers"; the stripe closes the frame.
+      // 8. close: the line and the negative go; the mark on "Nobl Film". The
+      // print shrinks into the first of seven places on "brings paper back",
+      // and from "simulate" it multiplies: each next paper slides out from
+      // under the last, named as it lands; the seventh lands on "papers".
+      // The stripe closes the frame.
+      const and8 = T("close");
+      hide(["#char-head", "#print-name"], and8);
+      travel(["#char-neg", "#neg-name"], { x: 0 }, { x: -(negX + S + 40) }, and8, dMove);
+      hide(["#char-neg", "#neg-name"], and8 + dMove);
+      log("line and negative leave", beat.close.word, and8);
       place(["#logo", "#product"], {}, tl, mark("close", "logo"));
-      const first = mark("close", "prints"), last = mark("close", "papers");
-      cards.forEach((card, i) => {
-        place(card, { from: { y: "4cqh", rotation: i % 2 ? 3 : -3 } }, tl, first + ((last - first) * i) / (cards.length - 1));
+      log("Nobl Film mark", M("close", "logo"), mark("close", "logo"));
+      const brings = mark("close", "brings"), back8 = mark("close", "back");
+      layTravel($("sheet"), { w: S, h: SH, from: charQ, to: slotQ0, ...move }, tl, brings, back8 - brings);
+      place(names[0], {}, tl, back8);
+      log("the print to the first place", M("close", "brings"), brings);
+      log("first paper named", M("close", "back"), back8);
+      const sim = mark("close", "simulate"), papers = mark("close", "papers");
+      const land = (k) => sim + ((papers - sim) * k) / (copies.length - 1);
+      copies.forEach((el, k) => {
+        if (!el) return;
+        const from = k === 1 ? sim : land(k - 1);
+        show(el, from);
+        travel(el, { x: -(slotW + gap7) }, { x: 0 }, from, land(k) - from);
+        place(names[k], {}, tl, land(k));
       });
-      place("#stripe", { from: { y: "2cqh" } }, tl, transcript.words[cues.marks.close.papers].end);
-      tl.set({}, {}, cues.end);
+      log("prints multiply", M("close", "simulate"), sim);
+      log("seventh print lands", M("close", "papers"), land(copies.length - 1));
+      const stripeT = transcript.words[M("close", "papers")].end;
+      place("#stripe", { from: { y: "2cqh" } }, tl, stripeT);
+      log("stripe closes the frame", M("close", "papers"), stripeT, "at the end of the word, after the seventh print lands");
+      tl.set({}, {}, END);
+      log("end: last frame held", transcript.words.length - 1, END, "the VO's end, not a word");
+      if (new URLSearchParams(location.search).has("events")) document.body.dataset.events = JSON.stringify(events);
 
       window.__timelines = window.__timelines || {};
       window.__timelines["analog-process"] = tl;

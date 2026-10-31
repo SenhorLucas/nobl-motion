@@ -74,7 +74,9 @@
    "headline": 10,
    "into": 4,
    "now": 8,
-   "analog": 11
+   "analog": 11,
+   "close": 7,
+   "shooting": 10
   },
   "scan": {
    "digital": 34,
@@ -84,7 +86,8 @@
    "so": 30,
    "photo": 35,
    "negative": 38,
-   "software": 43
+   "software": 43,
+   "screen": 39
   },
   "enlarge": {
    "clunky": 62,
@@ -92,28 +95,43 @@
    "rare": 65,
    "clear": 66,
    "light": 72,
-   "paper": 78
+   "paper": 78,
+   "darkroom": 55,
+   "carrier": 56,
+   "enlarger": 59
   },
   "character": {
    "negative": 104,
-   "headline": 105
+   "headline": 105,
+   "paper": 99
   },
   "close": {
    "logo": 111,
    "prints": 123,
-   "papers": 127
+   "papers": 127,
+   "brings": 113,
+   "back": 115,
+   "simulate": 119
   },
   "develop": {
    "when": 12,
    "done": 16,
    "develop": 17,
    "finally": 21,
-   "negative": 24
+   "negative": 24,
+   "pulled": 19
   },
   "turn": {
    "but": 44,
    "fully": 48,
-   "analog": 49
+   "analog": 49,
+   "center": 46,
+   "whole": 47
+  },
+  "print": {
+   "chemical": 85,
+   "bath": 86,
+   "develop": 87
   }
  },
  "end": 45.262
