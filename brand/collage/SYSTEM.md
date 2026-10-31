@@ -69,8 +69,15 @@ objects' colours. A white sticker edge (0.65cqmin) and a soft paper shadow
 remain.
 
 - Each cutout names its file with `data-asset`. Its features (lens, flash,
-  face) are fractions of the image in `assets/placeholder/anchors.json`;
+  face) are fractions of the image in `assets/images/anchors.json`;
   accents anchor to those names.
+- **Centre on what you can see.** Every cutout has a measured `bbox` in
+  `anchors.json`, and "centred" means that box is centred, never the image
+  file's canvas, which has empty margins (`components/compose`).
+- **On a photographed surface, take its perspective.** Anything lying on a
+  surface in a photo (a strip on a light bed, paper on a baseboard) is mapped
+  onto that surface's measured quad, so it lies flat in the photo's
+  perspective (`components/lay-flat`).
 - Cut out with Apple Vision (subject lift). HyperFrames' `remove-background`
   is made for video portraits and fails on stills.
 
