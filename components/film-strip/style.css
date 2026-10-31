@@ -1,0 +1,13 @@
+/* film-strip: a negative strip (--fh frame height, --fw frame width, --frames
+ * set by mount) and single cards. Sizes are overridable per scene. */
+.strip { --fh: 14cqmin; --fw: 21cqmin; left: 0; top: 0; position: absolute; width: calc(var(--frames, 5) * var(--fw) + (var(--frames, 5) + 1) * 1.2cqmin); height: calc(var(--fh) + 6cqmin); }
+.strip .frame { flex: none; width: var(--fw); }
+.neg { position: absolute; left: 50%; top: 50%; width: var(--fh); height: var(--fw); transform: translate(-50%, -50%) rotate(-90deg); object-fit: cover; }
+.strip .frame img.neg { width: var(--fh); height: var(--fw); max-height: none; }
+.strip .frame { box-shadow: inset 0 0 0 var(--hairline) var(--ink-muted); }
+/* edge numbers print dark on the orange base */
+.strip .frame span { color: var(--ink); }
+
+.print-paper, .film-card { box-sizing: border-box; box-shadow: var(--object-shadow); }
+.print-paper { background: var(--surface); }
+.print-paper img, .film-card img { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; }
