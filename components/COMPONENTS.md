@@ -8,3 +8,4 @@ installed with `npx hyperframes add` are listed here too once a scene uses them.
 - `place` (`components/place/`) — an element put down by hand: arrives over `--place-frames` held frames, then holds — `from` (offset/tilt), `frames` — all ratios.
 - `paper-slide` (`components/paper-slide/`) — transition: a fresh boiling sheet slides in over the frame and lands on the cut — `manifest`, `ground`, `seed`, `frames`, `steps` — all ratios.
 - `lay-flat` (`components/lay-flat/`) — an element lying flat on a surface photographed in perspective (strip on a light bed, paper on a baseboard): projective `matrix3d` onto a measured quad, static or travelling there from flat — `w`, `h`, `quad`/`from`/`to`, `ease`; `pointOn` extends the plane — all ratios.
+- `state-swap` (`components/state-swap/`) — one object's states in one box (same-canvas photos, a screen's negative/positive), swapped on twos by visibility; `flip` turns it round like a card — `states`, `card`, `fps` — all ratios.
