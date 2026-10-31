@@ -1,9 +1,11 @@
 {
- "about": "Named features inside each cutout in assets/images/, as fractions of the image (x, y from top-left). Accents anchor to these (brand/collage/SYSTEM.md). paper-* are the corners of a sheet lying on the enlarger's baseboard, under the lens.",
- "canonet-film-loaded.png": { "film-roll": [0.175, 0.62], "film-gate": [0.45, 0.62] },
- "Durst_F60_Enlarger-a-RJP.png": {
-  "head": [0.48, 0.10], "lens": [0.455, 0.36], "column": [0.34, 0.47],
-  "paper-tl": [0.32, 0.775], "paper-tr": [0.60, 0.745], "paper-br": [0.71, 0.835], "paper-bl": [0.42, 0.875]
- },
- "dslr-scanning.png": { "lens": [0.555, 0.42], "light-table": [0.52, 0.665] }
+ "about": "Named features inside each cutout in assets/images/, as fractions of the image (x, y from top-left). Accents anchor to these (brand/collage/SYSTEM.md). Some cutouts also place another image exactly: <name>: the centre of that image's box, <name>-width: its width, both as fractions of the cutout; <name>-rotation: degrees clockwise. bbox: [x0, y0, x1, y1] of the cutout's opaque pixels (alpha > 8). Measured, not eyeballed: the roll's pose in canon-a1-back-open-loaded by SIFT registration of portra-160-roll-alone.png onto the cassette (scale 0.9914, 3.12 deg); in canon-a1-back-closed-film it was composited at scale 1; lip is where the film leaves the cassette (the felt lip's outer edge); base is the roll's lowest visible point, centred on the roll. lens in canon-a1-front is a least-squares circle fitted to the barrel's outline below the body (residual under 6 px); lens-radius is its radius as a fraction of the image width. bed-quad is the copy stand's lit film window, [top-left, top-right, bottom-right, bottom-left] as a strip lies in it (its top edge is the far one; the strip runs along top-left to top-right), found from the lit pixels' convex hull; bed-aspect is the window's true length/width, from its two vanishing points (focal length 2404 px, principal point at the image centre). board-quad is the enlarger's baseboard top surface, [back-left, back-right, front-right, front-left] (a sheet's top-left, top-right, bottom-right, bottom-left for someone standing at the front), from its white pixels' convex hull; board-aspect is its true width/depth from its vanishing points (focal length 1815 px); its centre falls under the lens (x 488 vs 491 px). beam is the lens's bottom rim, left and right; carrier is the negative-carrier slot in the head; both read off full-resolution crops.",
+ "canonet-film-loaded.png": {"film-roll": [0.175, 0.62], "film-gate": [0.45, 0.62]},
+ "Durst_F60_Enlarger-a-RJP.png": {"head": [0.48, 0.1], "lens": [0.455, 0.36], "column": [0.34, 0.47], "board-quad": [[0.0525, 0.7739], [0.5276, 0.7052], [0.9549, 0.8007], [0.3066, 0.932]], "board-aspect": 0.785, "beam": [[0.407, 0.3634], [0.4972, 0.3634]], "carrier": [0.442, 0.2686], "bbox": [0.0378, 0.0745, 0.9613, 0.9778]},
+ "dslr-scanning.png": {"lens": [0.555, 0.42], "light-table": [0.52, 0.665], "bed-quad": [[0.4752, 0.6438], [0.6326, 0.6877], [0.5453, 0.7165], [0.3995, 0.6627]], "bed-aspect": 2.63, "bbox": [0.3135, 0.0657, 0.7622, 0.7825]},
+ "canon-a1-back-open-loaded.png": {"cassette": [0.3072, 0.5033], "cassette-width": 0.1789, "cassette-rotation": 3.12},
+ "canon-a1-back-closed-film.png": {"roll": [0.1197, 0.5369], "roll-width": 0.1805, "roll-rotation": 0},
+ "portra-160-roll-alone.png": {"base": [0.494, 0.909], "lip": [0.59, 0.52]},
+ "canon-a1-front.png": {"lens": [0.409, 0.5424], "lens-radius": 0.0897, "bbox": [0.1893, 0.1918, 0.5805, 0.6777]},
+ "canon-a1-back-closed.png": {"bbox": [0.2385, 0.2512, 0.6339, 0.6426]}
 }
