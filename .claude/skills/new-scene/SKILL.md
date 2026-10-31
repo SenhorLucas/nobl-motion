@@ -8,7 +8,9 @@ description: Scaffold a new scene in scenes/<video>/<scene>/ from a spec - check
 ## 1. Get the spec
 
 The scene lives in `scenes/<video>/<scene>/`. If `spec.md` doesn't exist,
-write it with Lucas from this template (v0; let it evolve):
+write it with Lucas from this template (v1; let it evolve). Every field below
+was added because a build got it wrong when left to decide alone: fill them,
+or list the gap under "Left to the builder".
 
 ```markdown
 ---
@@ -25,8 +27,29 @@ web: false               # true if it also needs a website version
 ## Purpose
 One sentence.
 
+## Titles
+For each title: text · size (`--t-hero` | `--t-headline`) · position in each
+beat · how it changes (cut in two, word swapped) and on which word.
+
 ## Beats
-- 0.0s — …
+### 1. <beat> (<first word>): "<the VO line>"
+- Frame at the end of the beat: every element and its place
+  (centre | left half | right half | corner | off). Default: make room
+  (SYSTEM.md, Motion).
+- Arrives / moves / leaves, each on a word, and how: put down, travel,
+  exit off frame (which side), paper slide.
+- View: which photo of each object, and which side faces us
+  (front for shooting, back for loading).
+- Accent on a word: sunburst, highlight, leader, keeper, and its anchor.
+- On a surface: anything lying on a photographed surface, and which
+  surface (an anchor quad).
+- Physical truth: what the real object or process looks like, so it isn't
+  simplified (the whole strip lies on the scanner, not one frame).
+- Hand-over: what carries into the next beat.
+
+## Left to the builder
+Every choice this spec leaves open. The build report says what was chosen
+for each one; nothing is decided silently.
 
 ## Notes
 Signatures to include, references, constraints.
@@ -61,9 +84,18 @@ gamut plot…):
 - `sync: vo`: transcribe with the `media-use` skill (Whisper) into
   `data/transcript.json`; place beats at word timestamps from it.
 - Only tokens: no hex, px font sizes, easings or durations in the scene.
+- **Measure, don't eye.** Before any layout, every cutout gets a `bbox` and
+  its named features (lens, bed quad, cassette…) in
+  `assets/images/anchors.json`. Placement and travel read those
+  (`components/compose`, `arrive-as`, `lay-flat`).
 
 ## 5. Verify
 
 `node scripts/stage.mjs scenes/<video>/<scene>`, `npm run check`, then
 `npx hyperframes snapshot --at <beats>` and look at the frames. Stage 9x16
 and 1x1 and snapshot again before calling it done.
+
+`sync: vo`: the scene logs each event with its word (see
+`scenes/nobl-film-tutorial/analog-process`, `log()`), and
+`node scripts/events.mjs` checks the staged scene: every event must land
+within one frame of its word, unless the log marks it deliberate.
