@@ -54,6 +54,8 @@ accents beyond the type.** Empty paper is a feature, not a gap to fill.
 Outfit only.
 - **Headline:** 700, display or headline size, sentence case, with one
   yellow highlight.
+- **Hero title:** a title that carries a whole scene ("Half analog") is
+  `--t-hero`. Like any lone subject it sits centred (see Motion, Make room).
 - **Labels:** 600, uppercase, tracked, or white on black in a label box.
 - **Body:** 500 at annotation size.
 - **Numbers:** tabular.
@@ -117,7 +119,8 @@ once. That reads as a slideshow, with no flow.
   leave during a camera move is hidden first.
 - **Titles can carry across beats** and change with the story. Example:
   "Half analog" has its bottom half peeled off, and becomes whole again on
-  "fully".
+  "fully". A title cut in two is cut `--peel-cut` of the cap height above
+  the baseline, measured from the font, so the half that stays still reads.
 - **Make room.** A lone subject sits centred. When a new thing arrives, what
   is on screen moves aside to make room for it (travel on `--ease-move`).
   Two things split the frame into halves, each centred on its half, at
