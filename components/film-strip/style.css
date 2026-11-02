@@ -11,3 +11,6 @@
 .print-paper, .film-card { box-sizing: border-box; box-shadow: var(--object-shadow); }
 .print-paper { background: var(--surface); }
 .print-paper img, .film-card img { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; }
+/* landscape negatives sit upright in the frame (portrait: false) */
+.neg.landscape { width: var(--fw); height: var(--fh); transform: translate(-50%, -50%); }
+.strip .frame img.neg.landscape { width: var(--fw); height: var(--fh); }

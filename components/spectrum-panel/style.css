@@ -1,0 +1,8 @@
+/* spectrum-panel: the honest ground, no frame around it. */
+.spectrum-panel { box-sizing: border-box; background: var(--viz-ground); box-shadow: var(--object-shadow); }
+.spectrum-panel .sp-plot { position: absolute; overflow: visible; }
+.spectrum-panel .sp-grid line { stroke: var(--viz-grid); stroke-width: var(--hairline); }
+.spectrum-panel .sp-curve { fill: none; stroke: var(--c); stroke-width: 0.45cqmin; stroke-linejoin: round; stroke-linecap: round; }
+.spectrum-panel .sp-area { fill: var(--c); fill-opacity: 0.32; stroke: none; }
+.spectrum-panel .sp-spectral { fill-opacity: 0.85; }
+.spectrum-panel .sp-label { position: absolute; font-size: var(--t-label); font-weight: 600; color: var(--c); white-space: nowrap; }
