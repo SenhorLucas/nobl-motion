@@ -106,11 +106,14 @@
 
     // Light: rays from a light source or optical point.
     // Default depth 1: behind the cutouts, so the light surrounds its source.
-    function sunburst({ at: p, rays = 48, inner = 7, outer = [20, 26], colour = red, width = 0.35, depth = 1 }) {
+    // arc: [from, to] in degrees (0 = right, 90 = down) for light that only
+    // goes one way, e.g. an enlarger's lens shining down; default all round.
+    function sunburst({ at: p, rays = 48, inner = 7, outer = [20, 26], colour = red, width = 0.35, depth = 1, arc }) {
       need(p, "sunburst");
       const g = add("g", { class: "sunburst" }, plane(depth));
+      const [a0, a1] = arc ? arc.map((d) => (d * Math.PI) / 180) : [0, Math.PI * 2];
       for (let i = 0; i < rays; i++) {
-        const a = (i / rays) * Math.PI * 2;
+        const a = arc ? a0 + ((a1 - a0) * i) / Math.max(1, rays - 1) : (i / rays) * Math.PI * 2;
         const r1 = (i % 2 ? outer[0] : outer[1]) * unit;
         add("line", { x1: p[0] + inner * unit * Math.cos(a), y1: p[1] + inner * unit * Math.sin(a), x2: p[0] + r1 * Math.cos(a), y2: p[1] + r1 * Math.sin(a), stroke: colour, "stroke-width": width * unit, "stroke-linecap": "round" }, g);
       }
