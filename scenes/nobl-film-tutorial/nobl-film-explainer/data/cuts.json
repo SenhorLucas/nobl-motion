@@ -1,0 +1,60 @@
+{
+ "about": "Pauses cut by voice_clean.py, in source seconds. 'after_word' is the index of the word before the cut. 'unassigned' are silences inside words, left alone; check them if a pause sounds too long.",
+ "source": "scenes/nobl-film-tutorial/nobl-film-explainer/audio/vo.wav",
+ "rate": 48000,
+ "source_duration": 38.219,
+ "output_duration": 36.664958,
+ "removed": 1.554042,
+ "cuts": [
+  {
+   "in": 10.578979,
+   "out": 11.067042,
+   "removed": 0.488063,
+   "after_word": 31,
+   "kind": "sentence",
+   "gap": 0.885
+  },
+  {
+   "in": 17.810354,
+   "out": 18.232479,
+   "removed": 0.422125,
+   "after_word": 53,
+   "kind": "sentence",
+   "gap": 0.82
+  },
+  {
+   "in": 27.584375,
+   "out": 27.812562,
+   "removed": 0.228187,
+   "after_word": 86,
+   "kind": "sentence",
+   "gap": 0.635
+  },
+  {
+   "in": 31.480375,
+   "out": 31.684583,
+   "removed": 0.204208,
+   "after_word": 96,
+   "kind": "comma",
+   "gap": 0.46
+  },
+  {
+   "in": 36.125875,
+   "out": 36.190896,
+   "removed": 0.065021,
+   "after_word": 112,
+   "kind": "word",
+   "gap": 0.25
+  },
+  {
+   "in": 36.946646,
+   "out": 37.093083,
+   "removed": 0.146437,
+   "after_word": 114,
+   "kind": "word",
+   "gap": 0.315
+  }
+ ],
+ "whisper_offset": 0.175,
+ "unassigned": []
+}

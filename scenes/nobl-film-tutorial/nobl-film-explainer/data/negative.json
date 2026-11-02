@@ -1,0 +1,15 @@
+{
+ "about": "Made by lucas-os scripts/motion_trace.py: the input photo as a developed negative (nobl-film apply, no positive, --no-balance-to-base: white is the bare lamp, the orange mask shows).",
+ "negative": "kp4",
+ "base": [
+  0.8618,
+  0.5221,
+  0.4121
+ ],
+ "exposure": 1.0,
+ "input": {
+  "source": "assets/images/explainer/adobe-color.jpg",
+  "long_edge": 900,
+  "handling": "inverse adobe-standard tone curve (colr), as the decontrast LUT"
+ }
+}

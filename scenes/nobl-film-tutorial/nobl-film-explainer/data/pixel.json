@@ -1,0 +1,43 @@
+{
+ "about": "The explainer's worked-example pixel, picked by prepare/pick_pixel.py. rgb is the 5x5 patch mean of sRGB code values in [0, 1] (what the sRGB LUT sees). x, y are the patch centre in the source's pixel grid. output_rgb is the same patch in output_source.",
+ "source": "assets/images/explainer/adobe-color.jpg",
+ "size": [
+  2160,
+  1440
+ ],
+ "x": 1245,
+ "y": 905,
+ "rgb": [
+  0.243608,
+  0.427608,
+  0.136784
+ ],
+ "rgb_8bit": [
+  62.12,
+  109.04,
+  34.88
+ ],
+ "patch_std": 0.01506,
+ "output_source": "assets/images/explainer/portra400-supra_endura.jpg",
+ "output_rgb": [
+  0.162039,
+  0.422745,
+  0.088
+ ],
+ "seed": 7,
+ "candidates": 194,
+ "criteria": {
+  "box": 0.3,
+  "patch": 5,
+  "green_margin": 0.1,
+  "g_range": [
+   0.3,
+   0.8
+  ],
+  "channel_range": [
+   0.04,
+   0.92
+  ],
+  "max_patch_std": 0.02
+ }
+}

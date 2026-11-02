@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="stylesheet" href="brand/tokens.css" />
+    <link rel="stylesheet" href="brand/collage/collage.css" />
+    <link rel="stylesheet" href="components/film-strip/style.css" />
+    <link rel="stylesheet" href="components/rgb-chip/style.css" />
+    <link rel="stylesheet" href="components/spectrum-panel/style.css" />
+    <link rel="stylesheet" href="scenes/nobl-film-tutorial/nobl-film-explainer/explainer.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="brand/collage/collage.js"></script>
+    <style>
+      /* Nobl Film explainer, act B: the print (beats 6-11). The negative goes
+       * into the enlarger; the lamp's light, filtered by the negative's dyes,
+       * falls on a sheet of Kodak Supra Endura on the baseboard; the paper's
+       * dyes give the final colour, and the sheet comes off the board as the
+       * print, back on the pixel. Spec: ../spec.md (revised after animatic v1).
+       * Starts 17.525 s into the VO (the start of beat 6): the VO clip is
+       * trimmed there and every time is a word's start minus that offset.
+       *
+       * MOTION (build step 6). */
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="nobl-film-explainer-b" data-start="0" data-duration="18.931" data-fps="24" data-width="1920" data-height="1080">
+      <audio id="vo" class="clip" src="scenes/nobl-film-tutorial/nobl-film-explainer/audio/vo-clean.wav" data-start="0" data-duration="18.931" data-media-start="17.525" data-track-index="1" data-volume="1"></audio>
+      <div id="paper" data-depth="0"></div>
+
+      <!-- 6. "Having the negative": the negative alone -->
+      <div class="film-card" id="negative" data-depth="2"></div>
+      <!-- 6-7. the print, the enlarger, its lamp -->
+      <div class="cutout" id="enlarger" data-depth="2" data-asset="Durst_F60_Enlarger-a-RJP.png"><img src="assets/images/enlarger/Durst_F60_Enlarger-a-RJP.png" alt="" /></div>
+      <div id="panel" data-depth="2"></div>
+      <!-- 8-11. the sheet: on the baseboard, then off it, flat, as the print -->
+      <div class="photo-frame" id="sheet" data-depth="2" data-layout-allow-overflow><img src="scenes/nobl-film-tutorial/nobl-film-explainer/assets/hero_output.webp" alt="" /></div>
+      <div id="chip-out" data-depth="3"></div>
+      <span class="tracked" id="eyebrow" data-depth="3">Nobl Film</span>
+      <div id="stripe" data-depth="3"><i class="r"></i><i class="y"></i><i class="g"></i><i class="b"></i></div>
+    </div>
+
+    <script type="module">
+      import trace from "./scenes/nobl-film-tutorial/nobl-film-explainer/data/trace.json" with { type: "json" };
+      import pixel from "./scenes/nobl-film-tutorial/nobl-film-explainer/data/pixel.json" with { type: "json" };
+      import colours from "./scenes/nobl-film-tutorial/nobl-film-explainer/data/spectrum_strip.json" with { type: "json" };
+      import negative from "./scenes/nobl-film-tutorial/nobl-film-explainer/data/negative.json" with { type: "json" };
+      import transcript from "./scenes/nobl-film-tutorial/nobl-film-explainer/data/transcript.json" with { type: "json" };
+      import cues from "./scenes/nobl-film-tutorial/nobl-film-explainer/data/cues.json" with { type: "json" };
+      import anchors from "./assets/images/anchors.json" with { type: "json" };
+      import paper from "./assets/textures/paper-construction-31/manifest.json" with { type: "json" };
+      import { paperBoil } from "./components/paper-boil.js";
+      import { mount as place } from "./components/place/index.js";
+      import { mount as developIn } from "./components/develop/index.js";
+      import { card } from "./components/film-strip/index.js";
+      import { mount as layFlat, travel as layTravel, pointOn } from "./components/lay-flat/index.js";
+      import { SIZE, layout, arrange, timing, chipOut as chipOutMount, panel, layerCurves, dyeBars, cutoutSize, pixelAt, put } from "./scenes/nobl-film-tutorial/nobl-film-explainer/explainer.js";
+
+      const $ = (id) => document.getElementById(id);
+      const root = $("root");
+      const W = Number(root.dataset.width), H = Number(root.dataset.height);
+      const FPS = Number(root.dataset.fps);
+      const lay = layout(W, H);
+      const { L } = lay;
+      const OFFSET = 17.525; // where this act starts in the VO: beat 6's first word
+      const time = timing({ transcript, cues, offset: OFFSET });
+      const { T, cue, M, beat, mark } = time;
+      if (Math.abs(OFFSET - time.word(beat.printing.word)) > 1e-6) throw new Error(`act B must start at beat 6's first word, ${time.word(beat.printing.word)}`);
+      const END = Number(root.dataset.duration);
+      // The film ends `tail` seconds of silence after the last word.
+      const lastEnd = transcript.words[transcript.words.length - 1].end;
+      if (Math.abs(END - (lastEnd + cues.tail - OFFSET)) > 1e-6) throw new Error(`act B's data-duration must be the last word's end plus the tail, ${lastEnd + cues.tail - OFFSET}`);
+      if (Math.abs(Number($("vo").dataset.duration) - END) > 1e-6) throw new Error("act B's VO clip must run to the act's end");
+
+      // ---------- Build ----------
+      paperBoil($("paper"), { manifest: paper });
+      const size = (el) => ({ w: el.offsetWidth, h: el.offsetHeight });
+      const frame = (el, r) => Object.assign(el.style, { width: `${r.w}px`, height: `${r.h}px` });
+      const gap = SIZE.item * L;
+      const hero = lay.hero;
+
+      // The negative on its computed film base (components/film-strip, card).
+      const base = `rgb(${negative.base.map((v) => Math.round(v * 255)).join(", ")})`;
+      card($("negative"), { src: "scenes/nobl-film-tutorial/nobl-film-explainer/assets/hero_negative.webp", width: SIZE.negative * L, pad: 0.04, ground: base });
+
+      const sp = panel($("panel"), lay, { trace, colours });
+      put("#panel", lay.panel);
+      const lamp = sp.curve("lamp", trace.lamp, { colour: "--viz-ink", label: "LAMP", spectral: true });
+      const negDyes = dyeBars(sp, "ndyes", trace.neg, trace.wavelengths);
+      const filtered = sp.curve("filtered", trace.filtered, { colour: "--viz-ink", label: "LIGHT ON THE PAPER", spectral: true });
+      const sens = layerCurves(sp, "psens", trace.paper.sensitivity);
+      const prod = layerCurves(sp, "pprod", trace.paper.absorbed_vs_grey, { fill: true, shared: true });
+      const paperDyes = dyeBars(sp, "pdyes", trace.paper, trace.wavelengths);
+
+      // The sheet holds the print from the start; the image waits for "color".
+      frame($("sheet"), hero);
+      const chipOut = chipOutMount($("chip-out"), trace, L);
+      const eb = $("eyebrow");
+
+      await document.fonts.ready;
+      await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+      const c = collage.setup({ anchors });
+      const pad = ($("sheet").offsetWidth - hero.w) / 2;
+      put(eb, lay.portrait ? { x: hero.x, y: hero.y - 5 * L - eb.offsetHeight } : { x: hero.x + hero.w + 2 * pad + lay.grid.gx, y: hero.y + pad });
+      const px = pixelAt(pixel, hero, hero, pad);
+
+      // ---------- The states ----------
+      const S = {};
+      [S.negative] = arrange(lay.slots.centre, [size($("negative"))], { gap });
+      // The enlarger, sized by what can be seen (its measured bbox); centred
+      // alone, then in the object column. Nothing is named (Lucas, 2 Nov).
+      const EA = "Durst_F60_Enlarger-a-RJP.png";
+      const enlH = Math.min(SIZE.enlarger * L, lay.slots.object.h);
+      const enl = cutoutSize(anchors[EA], 1086 / 1530, enlH);
+      frame($("enlarger"), enl);
+      const enlAt = (slot) => {
+        const [v] = arrange(slot, [enl.vis], { gap });
+        return { img: { x: v.x - enl.off.x, y: v.y - enl.off.y } };
+      };
+      S.enlCentre = enlAt(lay.slots.centre);
+      S.enlLeft = enlAt(lay.slots.object);
+      // The end: the output chip beside the print, level with the pixel.
+      const chipBox = size($("chip-out"));
+      S.chipEnd = lay.portrait
+        ? { x: Math.min(Math.max(px[0] - chipBox.w / 2, lay.safe.x), lay.safe.x + lay.safe.w - chipBox.w), y: hero.y + hero.h + 2 * pad + 6 * L }
+        : { x: hero.x + hero.w + 2 * pad + 6 * L, y: px[1] - chipBox.h / 2 };
+
+      // Measured where they are seen: the light under the lens (centred
+      // enlarger; it travels with it), the baseboard (enlarger on the left).
+      put("#enlarger", S.enlCentre.img);
+      const lens = c.feature("enlarger", "lens");
+      const carrierAt = c.at("enlarger", ...anchors[EA].carrier); // where the negative goes in
+      const burst = c.sunburst({ at: lens, rays: 17, inner: (2 * L) / c.unit, outer: [(10 * L) / c.unit, (13 * L) / c.unit], arc: [35, 145], depth: 1 });
+      const burstLeft = { x: S.enlLeft.img.x - S.enlCentre.img.x, y: S.enlLeft.img.y - S.enlCentre.img.y };
+      put("#enlarger", S.enlLeft.img);
+      const ea = anchors[EA];
+      const board = ea["board-quad"].map(([fx, fy]) => c.at("enlarger", fx, fy));
+      // The sheet lies centred on the board, under the lens, in its true
+      // proportions (board-aspect as analog-process uses it).
+      const sheetBox = size($("sheet"));
+      const su = 0.7, sv = (su * ea["board-aspect"]) / (sheetBox.w / sheetBox.h);
+      const onBoard = [[0.5 - su / 2, 0.5 - sv / 2], [0.5 + su / 2, 0.5 - sv / 2], [0.5 + su / 2, 0.5 + sv / 2], [0.5 - su / 2, 0.5 + sv / 2]].map(([u, v]) => pointOn(board, u, v));
+      // ...and where it slides in from: the same, further towards us on the board's plane.
+      const sheetIn = onBoard.map(([x, y], i) => { const uv = [[0.5 - su / 2, 0.5 - sv / 2], [0.5 + su / 2, 0.5 - sv / 2], [0.5 + su / 2, 0.5 + sv / 2], [0.5 - su / 2, 0.5 + sv / 2]][i]; return pointOn(board, uv[0], uv[1] + 0.9); });
+      const flatAtHero = [[hero.x, hero.y], [hero.x + sheetBox.w, hero.y], [hero.x + sheetBox.w, hero.y + sheetBox.h], [hero.x, hero.y + sheetBox.h]];
+      layFlat($("sheet"), { w: sheetBox.w, h: sheetBox.h, quad: onBoard });
+      put("#chip-out", S.chipEnd);
+      const pixelLeader = c.leader({ from: "chip-out", to: px });
+
+      // ---------- Timeline ----------
+      const tl = gsap.timeline({ paused: true });
+      const show = (t, when) => tl.set(t, { opacity: 1 }, when);
+      const hide = (t, when) => tl.set(t, { opacity: 0 }, when);
+      const events = [];
+      const log = (event, i, t, deliberate) => events.push({ event, word: i, text: transcript.words[i].w, wordStart: time.word(i), t: +(t + OFFSET).toFixed(4), ...(deliberate && { deliberate }) });
+      const els = (cs) => cs.flatMap((k) => k.els);
+      const photo = $("sheet").querySelector("img");
+      const css = getComputedStyle(root);
+      const tok = (name) => css.getPropertyValue(name).trim();
+      const secs = (name) => parseFloat(tok(name));
+      const enter = tok("--ease-enter"), move = tok("--ease-move"), exit = tok("--ease-exit"), develop = tok("--ease-develop");
+      const dEnter = secs("--dur-enter"), dMove = secs("--dur-move"), dExit = secs("--dur-exit"), dDevelop = secs("--dur-develop");
+      const placed = Number(tok("--place-frames")) / FPS;
+      const stagger = secs("--stagger-item");
+
+      // Rest: act B opens on the fresh sheet the paper slide left.
+      gsap.set(["#negative", "#enlarger", burst, "#panel", "#sheet", "#chip-out", pixelLeader,
+        "#eyebrow", "#stripe", ...els([lamp, negDyes, filtered, ...sens, ...prod, paperDyes])], { opacity: 0 });
+      gsap.set(burst, { svgOrigin: `${lens[0]} ${lens[1]}` });
+      log("clean paper (the slide's sheet)", beat.printing.word, 0, "the act's first frame: the paper slide's incoming sheet");
+
+      // 6. "Having the negative": the negative is put down, centred.
+      const tNeg = M("printing", "negative");
+      place("#negative", { from: { rotation: -3 } }, tl, tNeg);
+      log("the negative put down, centred", mark("printing", "negative"), tNeg);
+      // "...simulate the print": the enlarger is put down in its place and the
+      // negative goes into its carrier, behind the head.
+      const tPrint = cue("printing");
+      place("#enlarger", { from: { rotation: 2 } }, tl, tPrint);
+      const nb = size($("negative"));
+      const into = { x: carrierAt[0] - nb.w / 2, y: carrierAt[1] - nb.h / 2, scale: (0.3 * enl.vis.w) / nb.w };
+      tl.to("#negative", { ...into, transformOrigin: "50% 50%", duration: dMove, ease: move }, tPrint + placed);
+      hide("#negative", tPrint + placed + dMove);
+      log("enlarger put down; the negative into its carrier", beat.printing.stress, tPrint);
+
+      // 7. "...has a lamp": its light, put down under the lens, shining down.
+      const tLamp = cue("lamp");
+      place(burst, { from: { scale: 0.7 } }, tl, tLamp);
+      log("light from the lens, downwards", beat.lamp.stress, tLamp);
+      // "...which emits a spectrum": the enlarger makes room, travelling left
+      // with its light; the chart is put down on the right and the lamp's
+      // spectrum draws in.
+      const tSpec = M("lamp", "spectrum");
+      tl.to("#enlarger", { ...S.enlLeft.img, duration: dMove, ease: move }, tSpec);
+      tl.to(burst, { ...burstLeft, duration: dMove, ease: move }, tSpec);
+      log("enlarger to the left", mark("lamp", "spectrum"), tSpec);
+      const tChart = tSpec + dMove / 2;
+      place("#panel", { from: { rotation: -1 } }, tl, tChart);
+      sp.reveal("lamp", tl, tChart + placed, dMove, move);
+      log("chart put down; LAMP draws in", mark("lamp", "spectrum"), tChart, "half a move after the word, once the enlarger has made room");
+
+      // 8. "...filtered by the negative dyes": the negative's dyes rise on the
+      // chart; the light that passes grows out of the lamp's (lamp x
+      // negative) and the lamp drops back. "...reaches the paper": a sheet
+      // slides onto the baseboard.
+      const tNegDyes = M("filtered", "negative");
+      sp.grow("ndyes", tl, tNegDyes, dEnter, enter);
+      log("negative dye bars rise", mark("filtered", "negative"), tNegDyes);
+      const tProd = M("filtered", "product");
+      sp.morph("filtered", lamp.points, tl, tProd, dMove, move);
+      sp.dim("lamp", tl, tProd, dMove);
+      log("LIGHT ON THE PAPER grows out of the lamp", mark("filtered", "product"), tProd);
+      const tReach = M("filtered", "reach_paper");
+      show("#sheet", tReach);
+      layTravel($("sheet"), { w: sheetBox.w, h: sheetBox.h, from: sheetIn, to: onBoard, ease: move }, tl, tReach, dMove);
+      log("a sheet slides onto the baseboard", mark("filtered", "reach_paper"), tReach);
+
+      // 9. "...the paper technical data": its three layers draw in; the
+      // negative's dyes have done their work.
+      const tPaper = cue("paper");
+      sp.dim("ndyes", tl, tPaper, dExit);
+      sens.forEach((_, k) => sp.reveal(`psens-${k}`, tl, tPaper + k * stagger, dMove, move));
+      log("the paper's sensitivities draw in", beat.paper.stress, tPaper);
+
+      // 10. as the negative: absorbed light grows out of each layer, then the
+      // dye each formed rises, at the develop pace.
+      const tPP = M("layers", "products");
+      sens.forEach((s, k) => sp.morph(`pprod-${k}`, s.points, tl, tPP, dMove, move));
+      sp.dim("filtered", tl, tPP, dMove);
+      sens.forEach((_, k) => sp.dim(`psens-${k}`, tl, tPP, dMove));
+      log("absorbed light grows out of each paper layer", mark("layers", "products"), tPP);
+      const tPDev = M("layers", "developed");
+      prod.forEach((_, k) => sp.dim(`pprod-${k}`, tl, tPDev, dExit));
+      sp.grow("pdyes", tl, tPDev, dDevelop, develop);
+      log("paper dye bars rise", mark("layers", "developed"), tPDev);
+
+      // 11. "...and that defines the final color". Everything is complete on
+      // "final"; "color" leaves the finished frame to be looked at (Lucas).
+      // From "and": the chart leaves right, the enlarger and its light left;
+      // the sheet comes off the board and lies flat, and the print develops
+      // on it as it does, fully up on "final". The chip is put down, complete,
+      // as the sheet lands, its leader to the pixel; the stripe on "final".
+      const tAnd = T("color");
+      const tFinal = cue("color");
+      tl.to("#panel", { x: W, duration: dExit, ease: exit }, tAnd);
+      const off = -(S.enlLeft.img.x + enl.w);
+      tl.to("#enlarger", { x: S.enlLeft.img.x + off, duration: dExit, ease: exit }, tAnd);
+      tl.to(burst, { x: burstLeft.x + off, duration: dExit, ease: exit }, tAnd);
+      hide(["#panel", "#enlarger", burst], tAnd + dExit);
+      layTravel($("sheet"), { w: sheetBox.w, h: sheetBox.h, from: onBoard, to: flatAtHero, ease: move }, tl, tAnd, dMove);
+      developIn(photo, { from: tAnd, to: tFinal, ease: develop }, tl);
+      log("chart and enlarger leave; the sheet lies flat as the print develops", beat.color.word, tAnd);
+      const tLand = tAnd + dMove;
+      place("#chip-out", { from: { rotation: -3 } }, tl, tLand);
+      show(pixelLeader, tLand + placed);
+      show("#eyebrow", tAnd + dExit); // once the chart has cleared its corner; a closing line needs 2 s
+      log("the chip on the pixel; eyebrow", beat.color.word, tLand, "as the sheet lands, so all is complete by \"final\"");
+      place("#stripe", { from: { y: "2cqh" } }, tl, tFinal);
+      log("print fully up; stripe closes the frame", beat.color.stress, tFinal);
+
+      // Rest states for the first frame.
+      gsap.set("#negative", S.negative);
+      gsap.set("#enlarger", S.enlCentre.img);
+      tl.set({}, {}, END);
+      log("end: 0.5 s of silence after the last word", transcript.words.length - 1, END, "the last word's end plus the tail");
+      if (new URLSearchParams(location.search).has("events")) document.body.dataset.events = JSON.stringify(events);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["nobl-film-explainer-b"] = tl;
+    </script>
+  </body>
+</html>

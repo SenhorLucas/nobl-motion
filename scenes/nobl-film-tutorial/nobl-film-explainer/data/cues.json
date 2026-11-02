@@ -1,0 +1,120 @@
+{
+ "about": "Each beat starts on a word index of data/transcript.json ('word'); 'stress' is the bold cue word from script.md that the beat's main event lands on; 'marks' name other words events land on (spec.md says what happens on each). Seconds are copied from the transcript for reading only; the word index is the source of truth.",
+ "beats": [
+  {
+   "id": "program",
+   "word": 0,
+   "start": 0.175,
+   "stress": 4,
+   "stress_at": 0.815,
+   "line": "Nobl Film is a program that I wrote in Python that simulates analog photography colors."
+  },
+  {
+   "id": "rgb",
+   "word": 15,
+   "start": 5.16,
+   "stress": 19,
+   "stress_at": 5.935,
+   "line": "So it gets the RGB value of a pixel"
+  },
+  {
+   "id": "spectrum",
+   "word": 24,
+   "start": 7.855,
+   "stress": 31,
+   "stress_at": 9.905,
+   "line": "and converts it into a full light spectrum."
+  },
+  {
+   "id": "film",
+   "word": 32,
+   "start": 10.782,
+   "stress": 38,
+   "stress_at": 12.447,
+   "line": "Knowing the light spectrum and the film data,"
+  },
+  {
+   "id": "dye",
+   "word": 40,
+   "start": 12.967,
+   "stress": 45,
+   "stress_at": 14.167,
+   "line": "we can calculate how much dye is developed in each layer of the negative."
+  },
+  {
+   "id": "printing",
+   "word": 54,
+   "start": 17.525,
+   "stress": 62,
+   "stress_at": 19.565,
+   "line": "Having the negative, we can also simulate the print in the same way."
+  },
+  {
+   "id": "lamp",
+   "word": 67,
+   "start": 20.805,
+   "stress": 71,
+   "stress_at": 21.865,
+   "line": "The enlarger has a lamp which emits a spectrum"
+  },
+  {
+   "id": "filtered",
+   "word": 76,
+   "start": 23.495,
+   "stress": 78,
+   "stress_at": 24.045,
+   "line": "that gets filtered by the negative dyes and reaches the paper."
+  },
+  {
+   "id": "paper",
+   "word": 87,
+   "start": 26.882,
+   "stress": 94,
+   "stress_at": 28.717,
+   "line": "Now knowing this final spectrum and the paper technical data,"
+  },
+  {
+   "id": "layers",
+   "word": 97,
+   "start": 30.467,
+   "stress": 106,
+   "stress_at": 32.812,
+   "line": "we know how much dye gets developed in each layer of the paper"
+  },
+  {
+   "id": "color",
+   "word": 110,
+   "start": 33.772,
+   "stress": 114,
+   "stress_at": 35.167,
+   "line": "and that defines the final color."
+  }
+ ],
+ "marks": {
+  "dye": {
+   "developed": 47
+  },
+  "printing": {
+   "negative": 56,
+   "enlarger": 68
+  },
+  "lamp": {
+   "spectrum": 75
+  },
+  "filtered": {
+   "negative": 81,
+   "product": 82,
+   "reach_paper": 84
+  },
+  "layers": {
+   "products": 101,
+   "developed": 103
+  },
+  "color": {
+   "final": 114
+  }
+ },
+ "end": 36.665,
+ "tail": 0.5,
+ "about_tail": "tail: seconds of silence the film holds after the last word's end (not after the VO file's end)."
+}

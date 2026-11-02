@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="stylesheet" href="brand/tokens.css" />
+    <link rel="stylesheet" href="brand/collage/collage.css" />
+    <link rel="stylesheet" href="components/paper-slide/style.css" />
+    <link rel="stylesheet" href="components/spectrum-panel/style.css" />
+    <link rel="stylesheet" href="scenes/nobl-film-tutorial/nobl-film-explainer/explainer.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="brand/collage/collage.js"></script>
+    <style>
+      /* Nobl Film explainer, act A: the negative (beats 1-5). One green pixel
+       * of the photo goes from RGB to a spectrum, exposes the three layers of
+       * Kodak Portra 400 and forms its dyes. Spec: ../spec.md (revisions after
+       * the animatic). Every time comes from the VO's words
+       * (../data/transcript.json, ../data/cues.json), every curve, bar and
+       * fill from ../data/trace.json.
+       *
+       * The pixel's chip IS the chart, drawn small: its dark ground becomes
+       * the plotting area when the camera zooms into it (Lucas, 2 Nov).
+       *
+       * MOTION (build step 5). */
+      #camera { width: 100%; height: 100%; transform-origin: 0 0; }
+      #camera > * { position: absolute; left: 0; top: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="nobl-film-explainer-a" data-start="0" data-duration="17.525" data-fps="24" data-width="1920" data-height="1080">
+      <audio id="vo" class="clip" src="scenes/nobl-film-tutorial/nobl-film-explainer/audio/vo-clean.wav" data-start="0" data-duration="17.525" data-track-index="1" data-volume="1"></audio>
+      <div id="paper" data-depth="0"></div>
+
+      <!-- The camera: what it zooms into, the photo and the pixel's chip,
+           which is the chart at a small scale. -->
+      <div id="camera" data-depth="2" data-layout-allow-overflow>
+        <!-- 1. program: the photo -->
+        <div class="photo-frame" id="photo"><img src="scenes/nobl-film-tutorial/nobl-film-explainer/assets/hero_input.webp" alt="" /></div>
+        <!-- 2-5. the chip, then the chart -->
+        <div id="panel"></div>
+      </div>
+      <span class="tracked" id="eyebrow" data-depth="3">Nobl Film</span>
+    </div>
+
+    <script type="module">
+      import trace from "./scenes/nobl-film-tutorial/nobl-film-explainer/data/trace.json" with { type: "json" };
+      import pixel from "./scenes/nobl-film-tutorial/nobl-film-explainer/data/pixel.json" with { type: "json" };
+      import colours from "./scenes/nobl-film-tutorial/nobl-film-explainer/data/spectrum_strip.json" with { type: "json" };
+      import transcript from "./scenes/nobl-film-tutorial/nobl-film-explainer/data/transcript.json" with { type: "json" };
+      import cues from "./scenes/nobl-film-tutorial/nobl-film-explainer/data/cues.json" with { type: "json" };
+      import paper from "./assets/textures/paper-construction-31/manifest.json" with { type: "json" };
+      import { paperBoil } from "./components/paper-boil.js";
+      import { mount as place } from "./components/place/index.js";
+      import { mount as paperSlide } from "./components/paper-slide/index.js";
+      import { SIZE, layout, timing, panel, layerCurves, dyeBars, pixelAt, put } from "./scenes/nobl-film-tutorial/nobl-film-explainer/explainer.js";
+
+      const NS = "http://www.w3.org/2000/svg";
+      const $ = (id) => document.getElementById(id);
+      const root = $("root");
+      const W = Number(root.dataset.width), H = Number(root.dataset.height);
+      const FPS = Number(root.dataset.fps);
+      const lay = layout(W, H);
+      const { L } = lay;
+      const time = timing({ transcript, cues, offset: 0 });
+      const { cue, M, beat, mark } = time;
+      const END = Number(root.dataset.duration);
+      if (Math.abs(END - time.word(beat.printing.word)) > 1e-6) throw new Error(`act A must end where act B starts: ${time.word(beat.printing.word)}`);
+      const css = getComputedStyle(root);
+      const tok = (name) => css.getPropertyValue(name).trim();
+      const secs = (name) => parseFloat(tok(name));
+
+      // ---------- Build ----------
+      paperBoil($("paper"), { manifest: paper });
+      const hero = lay.hero;
+      const frame = (el, r) => Object.assign(el.style, { width: `${r.w}px`, height: `${r.h}px` });
+      frame($("photo"), hero);
+      put("#photo", hero);
+      const pad = ($("photo").offsetWidth - hero.w) / 2;
+      // The eyebrow: right of the photo at its top (16:9, 1:1); above it (9:16).
+      const eb = $("eyebrow");
+      put(eb, lay.portrait ? { x: hero.x, y: hero.y - 5 * L - eb.offsetHeight } : { x: hero.x + hero.w + lay.grid.gx, y: hero.y + pad });
+      const px = pixelAt(pixel, hero, hero, pad);
+
+      // The chart, at its final size (in camera space, before the zoom), with
+      // everything it will show.
+      const pc = lay.panelCentre;
+      const sp = panel($("panel"), lay, { trace, colours, at: pc });
+      const light = sp.curve("light", trace.scene_spectrum, { colour: "--viz-ink", label: "LIGHT", spectral: true });
+      const sens = layerCurves(sp, "nsens", trace.neg.sensitivity);
+      const prod = layerCurves(sp, "nprod", trace.neg.absorbed_vs_grey, { fill: true, shared: true });
+      const dyes = dyeBars(sp, "ndyes", trace.neg, trace.wavelengths);
+      const grid = sp.svg.querySelector(".sp-grid");
+      const { w: pw, h: ph } = sp.plot;
+      const top = 0.16 * ph; // the panel's label band (spectrum-panel `head`)
+
+      // The pixel as the chart shows it at chip size: its swatch and its
+      // linear R, G, B as bars, on the chart's own ground. In plot units, so
+      // they scale with it.
+      const [R, G, B] = trace.pixel.rgb_linear;
+      const most = Math.max(R, G, B);
+      const barH = (v) => (v / most) * (ph - top);
+      const rect = (attrs, fill) => {
+        const r = document.createElementNS(NS, "rect");
+        Object.entries(attrs).forEach(([k, v]) => r.setAttribute(k, v));
+        r.style.fill = fill;
+        sp.svg.append(r);
+        return r;
+      };
+      const src = trace.meta.input.source_rgb.map((v) => Math.round(v * 255));
+      const swatch = rect({ x: 0.04 * pw, y: top, width: 0.42 * pw, height: ph - top }, `rgb(${src.join(", ")})`);
+      // At rest: R, G, B, left to right, in the right half. After the zoom:
+      // B, G, R, touching, across the whole width, where those wavelengths are.
+      const rest = (k) => ({ x: (0.54 + k * 0.145) * pw, width: 0.11 * pw });
+      const wide = (k) => ({ x: (k / 3) * pw, width: pw / 3 });
+      const bars = [[R, "--viz-r", 0, 2], [G, "--viz-g", 1, 1], [B, "--viz-b", 2, 0]].map(([v, colour, at, to]) => {
+        const r = rect({ ...rest(at), y: ph - barH(v), height: barH(v) }, `var(${colour})`);
+        return { r, at, to };
+      });
+      // The bars' silhouette after the zoom, on the shared wavelength grid:
+      // the shape the spectrum grows out of.
+      const w0 = trace.wavelengths[0], w1 = trace.wavelengths[trace.wavelengths.length - 1];
+      const third = (w) => Math.min(2, Math.floor(((w - w0) / (w1 - w0)) * 3));
+      const steps = sp.points(trace.wavelengths.map((w) => [B, G, R][third(w)]), most);
+
+      await document.fonts.ready;
+      await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+      const c = collage.setup({ anchors: {} });
+
+      // ---------- Places ----------
+      // At rest the chart is chip-sized, beside the photo level with the
+      // pixel (9:16: under the photo). The zoom (camera: scale Z, about 0,0)
+      // brings it to its full size in the middle: net scale 1.
+      const chipW = SIZE.chip * L;
+      const Z = pc.w / chipW;
+      const chipH = pc.h / Z;
+      const chipAt = lay.portrait
+        ? { x: Math.min(Math.max(px[0] - chipW / 2, lay.safe.x), lay.safe.x + lay.safe.w - chipW), y: hero.y + hero.h + 2 * pad + 6 * L }
+        : { x: hero.x + hero.w + 2 * pad + 6 * L, y: px[1] - chipH / 2 };
+      gsap.set("#panel", { x: chipAt.x, y: chipAt.y, scale: 1 / Z, transformOrigin: "0 0" });
+      const zoomed = { x: pc.x - Z * chipAt.x, y: pc.y - Z * chipAt.y, scale: Z };
+      // The leader, drawn where it is seen.
+      const pixelLeader = c.leader({ from: "panel", to: px });
+
+      // ---------- Timeline ----------
+      const tl = gsap.timeline({ paused: true });
+      const show = (t, when) => tl.set(t, { opacity: 1 }, when);
+      const hide = (t, when) => tl.set(t, { opacity: 0 }, when);
+      const events = [];
+      const log = (event, i, t, deliberate) => events.push({ event, word: i, text: transcript.words[i].w, wordStart: time.word(i), t: +t.toFixed(4), ...(deliberate && { deliberate }) });
+      const els = (cs) => cs.flatMap((k) => k.els);
+      const enter = tok("--ease-enter"), move = tok("--ease-move"), develop = tok("--ease-develop");
+      const dEnter = secs("--dur-enter"), dMove = secs("--dur-move"), dExit = secs("--dur-exit"), dDevelop = secs("--dur-develop");
+      const placed = Number(tok("--place-frames")) / FPS;
+
+      // Rest: the photo is on the first frame (reel-safe); everything else waits.
+      gsap.set(["#panel", pixelLeader, grid, ...els([light, ...sens, ...prod, dyes])], { opacity: 0 });
+
+      // 1. program: the photo and the eyebrow, from the first frame.
+      log("photo + eyebrow on screen", beat.program.word, 0, "the first frame shows the photo (reel-safe)");
+
+      // 2. RGB: the chip is put down beside the photo, the leader to the
+      // pixel; its bars grow from nothing.
+      const tRgb = cue("rgb");
+      place("#panel", { from: { rotation: -3 } }, tl, tRgb);
+      show(pixelLeader, tRgb + placed);
+      tl.fromTo(bars.map((b) => b.r), { scaleY: 0, transformOrigin: "50% 100%" },
+        { scaleY: 1, transformOrigin: "50% 100%", duration: dEnter, ease: enter, immediateRender: false }, tRgb + placed);
+      log("chip put down beside the photo; bars grow", beat.rgb.stress, tRgb);
+
+      // 3. "...converts it into a full light spectrum". From "converts" to
+      // "spectrum" the camera zooms into the chip: the photo grows and leaves
+      // the frame, the chip comes to the middle at full size and its ground is
+      // the chart's. Meanwhile the swatch fades, the bars widen to the whole
+      // width and red and blue swap places (blue where the short wavelengths
+      // are). On "spectrum" the bars' silhouette grows into the light.
+      const tSpec = cue("spectrum");
+      const tConv = time.word(beat.spectrum.word + 1); // "converts"
+      const dZoom = tSpec - tConv;
+      hide([pixelLeader, "#eyebrow"], tConv); // text never scales: it goes first
+      tl.to("#camera", { ...zoomed, transformOrigin: "0 0", duration: dZoom, ease: move }, tConv);
+      tl.to(swatch, { opacity: 0, duration: dZoom / 2, ease: move }, tConv);
+      bars.forEach(({ r, to }) => tl.to(r, { attr: wide(to), duration: dZoom, ease: move }, tConv));
+      tl.to(grid, { opacity: 1, duration: dZoom / 2, ease: move }, tConv + dZoom / 2);
+      hide("#photo", tSpec); // off the frame by now
+      log("zoom into the chip: photo out left, bars widen, red and blue swap", beat.spectrum.word + 1, tConv);
+      hide(bars.map((b) => b.r), tSpec);
+      sp.morph("light", steps, tl, tSpec, dMove, move);
+      log("the bars grow into the spectrum; LIGHT", beat.spectrum.stress, tSpec);
+
+      // 4. film: the film's data plotted, the three layers drawn in one by one.
+      const tFilm = cue("film");
+      sens.forEach((_, k) => sp.reveal(`nsens-${k}`, tl, tFilm + k * secs("--stagger-item"), dMove, move));
+      log("sensitivities draw in", beat.film.stress, tFilm);
+
+      // 5. dye: each layer's curve grows into what it absorbs (relative to
+      // mid-grey), point to point; the inputs drop back as it does. On
+      // "developed" the dye each formed rises as a bar, at the develop pace.
+      const tDye = cue("dye");
+      sens.forEach((s, k) => sp.morph(`nprod-${k}`, s.points, tl, tDye, dMove, move));
+      sp.dim("light", tl, tDye, dMove);
+      sens.forEach((_, k) => sp.dim(`nsens-${k}`, tl, tDye, dMove));
+      log("absorbed light grows out of each layer", beat.dye.stress, tDye);
+      const tDev = M("dye", "developed");
+      prod.forEach((_, k) => sp.dim(`nprod-${k}`, tl, tDev, dExit));
+      sp.grow("ndyes", tl, tDev, dDevelop, develop);
+      log("negative dye bars rise", mark("dye", "developed"), tDev);
+
+      // Hand-over: a fresh sheet slides over the frame and lands on the cut;
+      // act B starts on it.
+      paperSlide(root, { manifest: paper }, tl, END);
+      log("paper slide lands on the act boundary", beat.printing.word, END, "the act boundary, at the start of beat 6");
+
+      tl.set({}, {}, END);
+      if (new URLSearchParams(location.search).has("events")) document.body.dataset.events = JSON.stringify(events);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["nobl-film-explainer-a"] = tl;
+    </script>
+  </body>
+</html>
