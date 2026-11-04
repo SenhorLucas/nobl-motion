@@ -23,3 +23,6 @@ scenes/**/audio/*-iso-*.wav
 # photos whose source and licence are not recorded yet
 assets/images/film-scanning/digital-photo-scanning.*
 assets/images/enlarger/
+
+# HyperFrames waveform cache
+.waveform-cache/
