@@ -23,7 +23,8 @@ python texture-clarity/cover.py
 python contrast/contrast.py middle|high|low|summary  # Contrast 1-4
 python contrast/contrast_cover.py
 python highlights/story.py                          # Highlights story a-d (stills)
-python whites/data.py                               # once: measures the Whites exports -> data/whites.json
+python whites/data.py                               # once: the Whites chart exports -> data/whites.json
+python whites/data.py photos                        # once: the Whites photos -> data/whites_photos.json + previews
 python whites/cards.py                              # Whites cards a-f (stills)
 ```
 
@@ -41,8 +42,8 @@ Paths default to nobl-motion living at `lucas-os/repos/nobl-motion`. Override wi
 | texture-clarity/* | `data/mondrian_original_g16.png`, `data/wrap_maps.npz`, `data/cover2_*.png`, and `clarity-2/F-mondrian_{texture+100,clarity+100,clarity-100}.tif` exports (via `prepare.py`) |
 | contrast/* | `data/tone_data.json`, `tone/H7-ramp-5-95contrast ±50/±100.tif`, `tone/P-fill-0XX - contrast +100.jpg` exports |
 | highlights/story.py | lucas-os slider lab (experiment `highlights`), `data/tone_data.json`, `highlights/*` exports |
-| whites/data.py | lucas-os slider lab (experiment `tone-sliders`), `tone-sliders-batch/*` exports |
-| whites/cards.py | `data/whites.json`, `data/whites_thumbs.npz` (from `whites/data.py`) |
+| whites/data.py | lucas-os slider lab (experiment `tone-sliders`), `tone-sliders-batch/*` and `raw exports/*` exports |
+| whites/cards.py | `data/whites.json`, `data/whites_photos.json` and photo previews in `renders/lightroom-sliders/.cache/whites-photos/` (all from `whites/data.py`; `python whites/data.py photos` reads `raw exports/`) |
 
 `data/tone_data.json` holds the ramp, step and context-chart extracts from the 18 Dec tone exports;
 `data/tonemap_g.npy` the measured tone map.

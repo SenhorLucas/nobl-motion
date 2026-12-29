@@ -1,4 +1,5 @@
-"""Whites: six still cards (1080x1440), drawn from data/whites.json (made by whites/data.py).
+"""Whites: six still cards (1080x1440), from data/whites.json, data/whites_photos.json and the photo previews
+(all made by whites/data.py; the previews stay in renders/.cache, out of git).
 
     python whites/cards.py            # -> renders/lightroom-sliders/Whites card a-f.png + a contact sheet
 """
@@ -13,10 +14,11 @@ from colr.lightroom import display_to_scene
 F = FONT_PATTERN; font = lambda w, s: ImageFont.truetype(F % w, s)
 W, H = 1080, 1440; S, PX, PY = 936, 72, 330
 COL = token('kodachrome-green-deep'); rgb = [q / 255 for q in COL]
+WARN = token('kodachrome-red-deep')
 PAPER, INK, MUTED, WELL, FAINT, CREAM = (token('surface'), token('ink'), token('ink-muted'), token('paper-well'),
                                         token('ink-faint'), token('leader-cream'))
 f3 = lambda c: [q / 255 for q in c]
-D = json.load(open(_os.path.join(DATA, 'whites.json'))); THUMB = np.load(_os.path.join(DATA, 'whites_thumbs.npz'))
+D = json.load(open(_os.path.join(DATA, 'whites.json')))
 D65 = colour.CCS_ILLUMINANTS['CIE 1931 2 Degree Standard Observer']['D65']
 PRO = colour.RGB_COLOURSPACES['ProPhoto RGB']
 Y_of = lambda L: colour.Lab_to_XYZ(np.stack([np.asarray(L, float), 0 * np.asarray(L, float), 0 * np.asarray(L, float)], -1), D65)[..., 1]
@@ -29,11 +31,6 @@ def curve(chart, v):
     """Input L* (the export at 0) and output L* (the export at v) along the chart's probe."""
     e = D['curves'][chart]['ramp' if chart == 'R-ramp' else 'probe']
     return np.array(e['0']), np.array(e[str(v)])
-
-
-def grey_push(chart, v=100):
-    """Change of mid-grey in scene stops (Lightroom's base tone map undone)."""
-    x, y = curve(chart, v); s0, s1 = stops(x), stops(y); return float(np.interp(0, s0, s1 - s0))
 
 
 def clip_at(chart, v=100):
@@ -99,74 +96,94 @@ def curve_panel(base, c, chart, v, ghost=None):
     return xi, out
 
 
-def thumbs(chart, v, x0, y0, w):
-    """Before and after thumbnails of the test photo, stacked, with an ink border."""
-    def paste(im, d):
-        for k, (key, tag) in enumerate([(f'{chart}|0', 'Before'), (f'{chart}|{v}', 'After')]):
-            t = Image.fromarray(THUMB[key]); h = round(w * t.height / t.width); t = t.resize((w, h), Image.LANCZOS)
-            yy = y0 + k * (h + 54)
-            d.rectangle((x0 - 4, yy - 4, x0 + w + 3, yy + h + 3), fill=INK); im.paste(t, (x0, yy))
-            d.text((x0, yy + h + 36), tag, font=font(600, 26), fill=INK, anchor='ls')
-    return paste
+PH = json.load(open(_os.path.join(DATA, 'whites_photos.json')))
+PREV = _os.path.join(OUT, '.cache', 'whites-photos')      # made by `whites/data.py photos` (kept out of git)
 
 
-# a. dark photo: +100 pushes everything above about L*61 to white
-def card_a(base, c):
-    curve_panel(base, c, DARK, 100); cl = clip_at(DARK)
-    c.set_source_rgba(*f3(INK), .55); c.set_line_width(3); c.set_dash([10, 10])
-    c.move_to(gx(cl), PY + 70); c.line_to(gx(cl), PY + S); c.stroke(); c.set_dash([])
-    return [(f'White from L*{cl:.0f}', (gx(cl), PY + 44), True), ('Before', (gx(30), gy(30) + 48), False)], \
-        thumbs(DARK, 100, int(PX + S * .60), int(PY + S * .44), 330)
+def photo_curve(label, v):
+    """Measured curve of a photo: input L* bins -> median output L*, gaps filled, white kept white."""
+    e = PH[label]; x = np.array(e['bins']) + .25; y = np.array([np.nan if q is None else q for q in e[str(v)]])
+    ok = ~np.isnan(y); xs, ys = x[ok], y[ok]
+    xi = np.linspace(0, 100, S); out = np.interp(xi, xs, ys)
+    hi = xi > xs.max(); out[hi] = 100 if ys[-1] >= 99.5 else np.nan     # no tones there; white stays white
+    return xi, out, xs
 
 
-# b. photo full of clipped white: +100 holds back, dark photo's curve ghosted
-def card_b(base, c):
-    curve_panel(base, c, WHITE, 100, ghost=DARK); cl = clip_at(WHITE)
-    c.set_source_rgba(*f3(INK), .55); c.set_line_width(3); c.set_dash([10, 10])
-    c.move_to(gx(cl), PY + 70); c.line_to(gx(cl), PY + S); c.stroke(); c.set_dash([])
-    return [(f'White from L*{cl:.0f}', (gx(cl), PY + 44), True), ('Dark photo', (gx(38), gy(76)), False)], \
-        thumbs(WHITE, 100, int(PX + S * .60), int(PY + S * .44), 330)
+def photo_clip(label, v):
+    xi, out, _ = photo_curve(label, v); return float(xi[np.argmax(out >= 99.5)])
 
 
-# c. -100: one fixed curve, the same on a dark photo, a mid one and one full of white
-def card_c(base, c):
+def photo_card(label, v):
+    def draw(base, c):
+        pw, ph = (S - 16) // 2, 690
+        xi, out, xs = photo_curve(label, v)
+        sy0 = PY + ph + 64; sh = 64
+        for k, row in enumerate([xi, out]):
+            y0 = sy0 + k * (sh + 52); vals = np.where(np.isnan(row), -1, row)
+            strip = np.where(vals[None, :, None] < 0, np.array(WELL[::-1])[None, None, :], np.round(code8(np.clip(vals, 0, 100)))[None, :, None])
+            base[y0:y0 + sh, PX:PX + S, :3] = np.broadcast_to(strip, (sh, S, 3)).astype(np.uint8)
+        c.set_source_rgba(*f3(FAINT), 1); c.set_line_width(2)
+        for k in range(2): c.rectangle(PX - 1, sy0 + k * (sh + 52) - 1, S + 2, sh + 2); c.stroke()
+        labels = []
+        if v > 0:
+            cl = photo_clip(label, v); x_ = gx(cl)
+            c.set_source_rgba(*f3(INK), .8); c.set_line_width(4)
+            c.move_to(x_, sy0 - 8); c.line_to(x_, sy0 + 2 * sh + 60); c.stroke()
+        def after(im, d):
+            for k, (vv, tag) in enumerate([(0, 'Before'), (v, f'Whites {v:+d}'.replace('-', '−'))]):
+                t = Image.open(_os.path.join(PREV, f'{label} {vv:+d}.jpg')).convert('RGB')
+                sc = max(pw / t.width, ph / t.height); t = t.resize((round(t.width * sc), round(t.height * sc)), Image.LANCZOS)
+                lft, top = (t.width - pw) // 2, (t.height - ph) // 2; t = t.crop((lft, top, lft + pw, top + ph))
+                if v < 0:                                     # clipping warning: pixels at L*99.5 or more, tinted
+                    arr = np.asarray(t).astype(np.float64); Yv = (colour.cctf_decoding(arr / 255, function='sRGB') @ [0.2126, 0.7152, 0.0722])
+                    blown = 116 * np.cbrt(Yv) - 16 >= 99.5
+                    arr[blown] = arr[blown] * .35 + np.array(WARN) * .65; t = Image.fromarray(arr.round().astype(np.uint8))
+                x0 = PX + k * (pw + 16); im.paste(t, (x0, PY))
+                f = font(600, 28); tw = d.textlength(tag, font=f)
+                d.rounded_rectangle((x0 + 16, PY + 16, x0 + 46 + tw, PY + 58), radius=21, fill=INK if k else CREAM)
+                d.text((x0 + 31 + tw / 2, PY + 37), tag, font=f, fill=CREAM if k else INK, anchor='mm')
+            for k, tag in enumerate(['Tones before', 'after']):
+                d.text((PX, sy0 + k * (sh + 52) - 14), tag, font=font(600, 26), fill=MUTED, anchor='ls')
+            if v < 0:
+                d.text((PX + S, sy0 - 14), 'red: blown (L*99.5 and up)', font=font(600, 26), fill=WARN, anchor='rs')
+            for txt, xx, anc in [('L*0', PX, 'la'), ('L*100', PX + S, 'ra')]:
+                d.text((xx, sy0 + 2 * sh + 52 + 10), txt, font=font(400, 22), fill=MUTED, anchor=anc)
+            if v > 0:
+                cl = photo_clip(label, v); f = font(600, 28); txt = f'White from L*{cl:.0f}'; tw = d.textlength(txt, font=f)
+                xc = min(max(gx(cl), PX + tw / 2 + 16), PX + S - tw / 2 - 16)
+                d.rounded_rectangle((xc - tw / 2 - 15, sy0 + sh + 5, xc + tw / 2 + 15, sy0 + sh + 47), radius=21, fill=INK)
+                d.text((xc, sy0 + sh + 26), txt, font=f, fill=CREAM, anchor='mm')
+            else:
+                e = PH[label]; txt = f"Blown: {100 * e['share_white 0']:.0f}% of the photo → {100 * e[f'share_white {v}']:.0f}%"
+                f = font(600, 28); tw = d.textlength(txt, font=f)
+                d.rounded_rectangle((PX + S - tw - 30, sy0 + sh + 5, PX + S, sy0 + sh + 47), radius=21, fill=INK)
+                d.text((PX + S - 15 - tw / 2, sy0 + sh + 26), txt, font=f, fill=CREAM, anchor='mm')
+        return labels, after
+    return draw
+
+
+# -100 on the charts: one fixed curve, the same on a dark photo, a mid one and one full of white
+def curve_panel(base, c, chart, v):
+    """Panel painted with a 0-100 ramp as Whites renders it on this chart, the curve on top."""
+    x, y = curve(chart, v)
+    xi = np.linspace(0, 100, S); out = np.interp(xi, np.r_[0, x, 100], np.r_[0, y, 100])
+    base[PY:PY + S, PX:PX + S, :3] = np.round(code8(out)).astype(np.uint8)[None, :, None]
+    c.save(); c.rectangle(PX, PY, S, S); c.clip()
+    line(c, gx(xi), gy(xi), (*f3(CREAM), .9), lw=4, shadow=False)
+    line(c, gx(xi), gy(out), (*rgb, 1)); c.restore()
+    return xi, out
+
+
+def card_fixed(base, c):
     xi, out = curve_panel(base, c, DARK, -100)
     i = int(np.argmin(abs(xi - 90))); drop = out[i] - 90
     def paste(im, d):
-        y0 = int(PY + S * .50); w = 250
-        for k, (ch, tag) in enumerate([(DARK, 'Dark'), (MID, 'Mid'), (WHITE, 'Full of white')]):
+        y0 = int(PY + S * .50)
+        for k, (ch, tag) in enumerate([(DARK, 'Dark chart'), (MID, 'Mid chart'), (WHITE, 'Chart full of white')]):
             x, y = curve(ch, -100); dd = float(np.interp(90, x, y) - 90)
             d.text((PX + S - 40, y0 + k * 64), f'{tag}: L*90 → {90 + dd:.0f}', font=font(600, 32), fill=INK, anchor='rs')
+        x, y, _ = photo_curve('blown', -100); d.text((PX + S - 40, y0 + 3 * 64), f'Your blown photo: L*90 → {np.interp(90, x, y):.0f}', font=font(600, 32), fill=COL, anchor='rs')
     return [(f'L*90 → {90 + drop:.0f}', (gx(78), gy(out[i]) - 64), True), ('Before', (gx(52), gy(52) - 46), False)], paste
-
-
-# d. in light (Lightroom's tone map undone): an exposure push that depends on the photo
-def card_d(base, c):
-    lo, hi, ylo, yhi = -4, 4.6, -1.5, 4.2
-    sx = lambda s: PX + (np.asarray(s) - lo) / (hi - lo) * S
-    sy = lambda d: PY + S - (np.asarray(d) - ylo) / (yhi - ylo) * S
-    base[PY:PY + S, PX:PX + S, :3] = np.array(token('paper-raised')[::-1], np.uint8)[None, None, :]   # BGRA
-    c.set_line_width(2); c.set_source_rgba(*f3(FAINT), 1)
-    for k in range(-1, 4):
-        c.move_to(PX, sy(k)); c.line_to(PX + S, sy(k)); c.stroke()
-    c.set_line_width(3); c.set_source_rgba(*f3(INK), .6)
-    c.move_to(PX, sy(0)); c.line_to(PX + S, sy(0)); c.stroke()
-    c.set_dash([10, 10]); c.move_to(sx(0), PY); c.line_to(sx(0), PY + S - 52); c.stroke(); c.set_dash([])
-    series = {}
-    for ch, v, col, dash in [(DARK, 100, (*rgb, 1), None), (WHITE, 100, (*rgb, 1), [18, 14]), (DARK, -100, (*f3(INK), 1), None)]:
-        x, y = curve(ch, v); s0, s1 = stops(x), stops(y)
-        ok = (y < 99.5) & (x > .5) & (s0 > lo) & (s0 < hi)
-        line(c, sx(s0[ok]), sy((s1 - s0)[ok]), col, lw=7, shadow=False, dash=dash)
-        series[(ch, v)] = (s0, s1 - s0)
-    at = lambda key, s: float(np.interp(s, *series[key]))
-    def paste(im, d):
-        for k, lab in enumerate(['−4', '−2', 'mid-grey', '+2', '+4']):
-            s = [-4, -2, 0, 2, 4][k]; d.text((sx(s) + (8 if k == 0 else 0), PY + S - 16), lab, font=font(400, 24), fill=MUTED, anchor='ls' if k == 0 else 'ms')
-        for k in range(0, 4):
-            d.text((PX + 12, sy(k) - 8), (f'+{k} stop' + ('s' if k > 1 else '')) if k else '0', font=font(400, 24), fill=MUTED, anchor='ls')
-    return [(f'Dark photo: +{at((DARK, 100), 0):.1f} stops', (sx(-1.4), sy(at((DARK, 100), 0)) - 30), True),
-            (f'Full of white: +{at((WHITE, 100), 0):.1f}', (sx(1.6), sy(at((WHITE, 100), 1.2)) - 70), False),
-            (f'Whites −100: {at((DARK, -100), 3):.1f} at +3'.replace('-', '−'), (sx(2.85), sy(0.42)), False)], paste
 
 
 # colour: neutral curve from the grey patches of the same image, applied to each ProPhoto channel
@@ -225,11 +242,10 @@ def card_f(base, c):
     return [], after
 
 
-CARDS = [('a', 'On a dark photo, Whites +100…', '…sends everything above L*61 to white.', 100, card_a),
-         ('b', 'On a photo full of white…', f'…it holds back: only above L*{clip_at(WHITE):.0f}.', 100, card_b),
-         ('c', 'Pulling Whites down is one curve…', '…the same on every photo.', -100, card_c),
-         ('d', 'In stops of light, Whites +100 lifts mid-grey…',
-          f'…{grey_push(DARK):.1f} stops on a dark photo, {grey_push(WHITE):.1f} on a white one.', 100, card_d),
+CARDS = [('a', 'On a dark photo, Whites +100…', f"…sends everything above L*{photo_clip('dark', 100):.0f} to white.", 100, photo_card('dark', 100)),
+         ('b', 'On a brighter photo…', f"…it starts higher: white from L*{photo_clip('bright', 100):.0f}.", 100, photo_card('bright', 100)),
+         ('c', 'On blown highlights, Whites −100…', '…pulls most of them off pure white.', -100, photo_card('blown', -100)),
+         ('d', 'Pulling Whites down is one curve…', '…the same on every photo.', -100, card_fixed),
          ('e', 'Pushing Whites makes colours richer…', '…just as a plain curve would.', 100, card_e),
          ('f', 'Pulling Whites keeps near-white colour…', '…richer than a plain curve would.', -100, card_f)]
 
