@@ -27,6 +27,7 @@ python whites/data.py                               # once: the Whites chart exp
 python whites/data.py photos                        # once: the Whites photos -> data/whites_photos.json + previews
 python whites/cards.py                              # Whites cards a-f (stills)
 python whites/plots.py                              # Whites -100 step by step: 4 transfer plots, linear and sRGB axes
+python whites/plots.py raw                          # the same four steps on S5IIX raws (data/whites_s5iix.json), 3 axis versions
 ```
 
 Pass times in seconds after a video renderer's arguments to get stills instead of the video
@@ -44,7 +45,7 @@ Paths default to nobl-motion living at `lucas-os/repos/nobl-motion`. Override wi
 | contrast/* | `data/tone_data.json`, `tone/H7-ramp-5-95contrast ±50/±100.tif`, `tone/P-fill-0XX - contrast +100.jpg` exports |
 | highlights/story.py | lucas-os slider lab (experiment `highlights`), `data/tone_data.json`, `highlights/*` exports |
 | whites/data.py | lucas-os slider lab (experiment `tone-sliders`), `tone-sliders-batch/*` and `raw exports/*` exports |
-| whites/plots.py | `data/whites.json` (the float chart SF-none) |
+| whites/plots.py | `data/whites.json` (the float chart SF-none); `raw` mode: `data/whites_s5iix.json` (S5IIX chart greys, 11 exposures, measured from the raws and Adobe Standard exports) |
 | whites/cards.py | `data/whites.json`, `data/whites_photos.json` and photo previews in `renders/lightroom-sliders/.cache/whites-photos/` (all from `whites/data.py`; `python whites/data.py photos` reads `raw exports/`) |
 
 `data/tone_data.json` holds the ramp, step and context-chart extracts from the 18 Dec tone exports;
