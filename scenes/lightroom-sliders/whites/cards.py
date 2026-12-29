@@ -31,6 +31,11 @@ def curve(chart, v):
     return np.array(e['0']), np.array(e[str(v)])
 
 
+def grey_push(chart, v=100):
+    """Change of mid-grey in scene stops (Lightroom's base tone map undone)."""
+    x, y = curve(chart, v); s0, s1 = stops(x), stops(y); return float(np.interp(0, s0, s1 - s0))
+
+
 def clip_at(chart, v=100):
     x, y = curve(chart, v); return float(x[np.argmax(y >= 99.5)])
 
@@ -223,7 +228,8 @@ def card_f(base, c):
 CARDS = [('a', 'On a dark photo, Whites +100…', '…sends everything above L*61 to white.', 100, card_a),
          ('b', 'On a photo full of white…', f'…it holds back: only above L*{clip_at(WHITE):.0f}.', 100, card_b),
          ('c', 'Pulling Whites down is one curve…', '…the same on every photo.', -100, card_c),
-         ('d', 'In light, Whites +100 is an exposure push…', '…that depends on how much is already white.', 100, card_d),
+         ('d', 'In stops of light, Whites +100 lifts mid-grey…',
+          f'…{grey_push(DARK):.1f} stops on a dark photo, {grey_push(WHITE):.1f} on a white one.', 100, card_d),
          ('e', 'Pushing Whites makes colours richer…', '…just as a plain curve would.', 100, card_e),
          ('f', 'Pulling Whites keeps near-white colour…', '…richer than a plain curve would.', -100, card_f)]
 
