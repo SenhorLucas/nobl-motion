@@ -245,7 +245,7 @@ def card_f(base, c):
 CARDS = [('a', 'On a dark photo, Whites +100…', f"…sends everything above L*{photo_clip('dark', 100):.0f} to white.", 100, photo_card('dark', 100)),
          ('b', 'On a brighter photo…', f"…it starts higher: white from L*{photo_clip('bright', 100):.0f}.", 100, photo_card('bright', 100)),
          ('c', 'On blown highlights, Whites −100…', '…pulls most of them off pure white.', -100, photo_card('blown', -100)),
-         ('d', 'Pulling Whites down is one curve…', '…the same on every photo.', -100, card_fixed),
+         ('d', 'Pulling Whites down dims the highlights…', '…by up to a stop, and white stays white.', -100, card_fixed),
          ('e', 'Pushing Whites makes colours richer…', '…just as a plain curve would.', 100, card_e),
          ('f', 'Pulling Whites keeps near-white colour…', '…richer than a plain curve would.', -100, card_f)]
 
