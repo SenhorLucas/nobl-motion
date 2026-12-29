@@ -77,7 +77,35 @@ def plot(n, title, y, display, ref, enc):
     fig.savefig(path, facecolor=PAPER); plt.close(fig); return path
 
 
+def plot_near_white():
+    """5. Display L* before -> after Whites -100, near white: 16-bit chart, float chart, Lucas's raw (all measured)."""
+    D = json.load(open(_os.path.join(DATA, 'whites.json')))['curves']
+    P = json.load(open(_os.path.join(DATA, 'whites_photos.json')))['blown']
+    r = D['R-ramp']['ramp']; series = [('16-bit chart (ramp)', np.array(r['0']), np.array(r['-100']), INK, '-')]
+    series.append(('32-bit float chart', base_L, w_L, MUTED, (0, (2, 3))))
+    pb = np.array(P['bins']) + .25; pv = np.array([np.nan if q is None else q for q in P['-100']]); ok = ~np.isnan(pv)
+    series.append(('Your blown raw', pb[ok], pv[ok], COL, '-'))
+    fig = plt.figure(figsize=(10.8, 10.8), dpi=100, facecolor=PAPER); ax = fig.add_axes([.13, .12, .8, .7])
+    ax.plot([85, 100], [85, 100], color=FAINT, lw=2, zorder=0)
+    for lab, xi, yi, c, ls in series:
+        m = xi >= 85; ax.plot(xi[m], yi[m], color=c, lw=4 if c == COL else 3, ls=ls, label=lab, zorder=3)
+    ax.set_xlim(85, 100.2); ax.set_ylim(75, 100.2); ax.axvline(100, color=FAINT, lw=1.5); ax.axhline(100, color=FAINT, lw=1.5)
+    for s_ in ('top', 'right'): ax.spines[s_].set_visible(False)
+    for s_ in ('left', 'bottom'): ax.spines[s_].set_color(MUTED)
+    ax.tick_params(colors=MUTED, labelsize=17)
+    for lab in ax.get_xticklabels() + ax.get_yticklabels(): lab.set_fontproperties(FP[400]); lab.set_fontsize(17)
+    ax.set_xlabel('Display L* at Whites 0', fontproperties=FP[600], fontsize=21, color=INK, labelpad=12)
+    ax.set_ylabel('Display L* at Whites −100', fontproperties=FP[600], fontsize=21, color=INK, labelpad=12)
+    lg = ax.legend(loc='upper left', prop=FP[600], frameon=True, facecolor=PAPER, edgecolor='none', handlelength=2.4, borderpad=.8)
+    for t in lg.get_texts(): t.set_fontsize(18); t.set_color(INK)
+    fig.text(.13, .93, '5. Whites −100 near white', fontproperties=FP[700], fontsize=34, color=INK)
+    fig.text(.13, .885, 'Display L*, measured · the float chart stops short of white (+6 stops = L*99.9)',
+             fontproperties=FP[400], fontsize=18, color=MUTED)
+    path = _os.path.join(OUT, 'Whites plot 5 near white.png'); fig.savefig(path, facecolor=PAPER); plt.close(fig); return path
+
+
 if __name__ == '__main__':
+    print(plot_near_white())
     paths = [plot(*p, enc=enc) for p in PLOTS for enc in (False, True)]
     ims = [Image.open(p).convert('RGB') for p in paths]; w, h = ims[0].size
     sheet = Image.new('RGB', (2 * w, 4 * h), PAPER)
