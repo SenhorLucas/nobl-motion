@@ -14,6 +14,8 @@ a colour scientist, so small details and colour accuracy matter.
   `contact.jpg`, never the frames. Made by `scripts/prepare_textures.py`
   (see `assets/textures/README.md`).
 - `scenes/<video>/<scene>/` `spec.md`, `index.html`, `data/`.
+- `scenes/lightroom-sliders/`: the Lightroom slider series, rendered with Python (cairo), not
+  HyperFrames. Its own `README.md`.
 - `scripts/stage.mjs`, `render.mjs`, `colour_check.py`, `prepare_textures.py`. `renders/` (gitignored).
 - `scripts/voice_clean.py`: voice-over and talking-head cleanup (cuts pauses, partial
   isolation, −16 LUFS). Python env: `uv sync`. See `docs/voice-clean.md`.
